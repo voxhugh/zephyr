@@ -1,93 +1,93 @@
-# Zephyr · Instant Search
+# Zephyr · 一搜即达
 
-[简体中文](README.zh-CN.md) · **English**
+**简体中文** · [English](README.en.md)
 
-A fast, focused **Steam store search** desktop app for Windows.
+极速、克制的 Windows 桌面 **Steam 商店检索器**。
 
-One job only: make looking up games, discounts, reviews, and regional prices quick and clean. Built with Electron + React + TypeScript + Vite, with a light glassmorphism UI that shows your wallpaper through it.
+只做一件事：把查游戏、看折扣、看评价、看区域价格这件事做快、做干净。技术栈 Electron + React + TypeScript + Vite，浅色毛玻璃界面，透出桌面壁纸。
 
-**Not included**: library sync, achievement profiles, API keys, or a local game database. Those are a different product.
+**不包含**：库存同步、成就画像、API Key、本地镜像数据库。这些不是 Zephyr 的定位。
 
-## Screenshots
+## 截图
 
-**Store search**
+**商店搜索**
 
-![Store search](docs/screenshots/01-store.png)
+![商店搜索](docs/screenshots/01-store.png)
 
-**Game detail**
+**游戏详情**
 
-![Game detail](docs/screenshots/02-detail.png)
+![游戏详情](docs/screenshots/02-detail.png)
 
-**Wishlist**
+**愿望单**
 
-![Wishlist](docs/screenshots/03-wishlist.png)
+![愿望单](docs/screenshots/03-wishlist.png)
 
-**Settings**
+**设置**
 
-![Settings](docs/screenshots/04-settings.png)
+![设置](docs/screenshots/04-settings.png)
 
-## Features
+## 功能
 
-- Search games in Chinese or English; names follow the selected store language
-- Cover art, original / final price, discount badge, tiered positive-review score, user tags
-- Switch price region + convert to a target currency (e.g. HK price shown as `¥255.4`)
-- Game detail: description, developers, release date, metascore, user tags
-- Real wishlist: read public wishlist; add / remove redirects to the official Steam page
-- Dual-channel network fallback: auto-switch to direct connection on 403 / 429 / timeout / connection failure
-- In-memory caching and request coalescing to reduce rate limiting; periodic disk-cache cleanup
+- 中文 / 英文搜索游戏，名称跟随所选区域语言
+- 显示封面、原价 / 现价、折扣角标、好评率分档、玩家标签
+- 价格区域切换 + 目标货币换算（港区价旁标注 `¥255.4`）
+- 游戏详情：简介、开发商、发行日期、媒体评分、玩家标签
+- 真实愿望单：读取公开愿望单；加入 / 移除跳 Steam 官方页
+- 网络双通道降级：主通道失败自动切直连，覆盖 403 / 429 / 超时 / 连接失败
+- 内存缓存与请求合并，降低限流概率；磁盘缓存定期自动清理
 
-## Quick start
+## 快速开始
 
-**Installer**: run `release/Zephyr-1.2.0-setup.exe` and follow the wizard (optional install directory, desktop and Start-menu shortcuts). No bundling.
+**安装版**：双击 `release/Zephyr-1.2.0-setup.exe`，按向导安装（可选目录、桌面与开始菜单快捷方式），无捆绑。
 
-**Development**:
+**开发**：
 
 ```bash
 git clone https://github.com/voxhugh/zephyr.git
 cd zephyr
 npm install
-npm run dev          # dev mode, output in trash/dist
-npm run dist         # release build, NSIS installer in release/
+npm run dev          # 开发模式，产物在 trash/dist
+npm run dist         # 发行构建，NSIS 安装包输出到 release/
 ```
 
-Daily builds go to `trash/dist` and launch via `start.bat`; only `npm run dist` produces the official installer.
+日常构建进 `trash/dist`，用 `start.bat` 启动；只有 `npm run dist` 产出正式安装包。
 
-## First-time setup
+## 首次配置
 
-One thing only:
+只需一项：
 
-- **Steam ID 64**: for reading your public wishlist. Auto-detected from a local Steam install, or copy it from your profile page. No API key, no login.
+- **Steam ID 64**：读取公开愿望单用。可自动从本机 Steam 目录识别，也可在个人资料页复制。不需要 API Key，不需要登录。
 
-**Proxy**: follow system (recommended) or enter a custom full address. No port is hardcoded.
+**代理**：跟随系统（推荐）或自定义完整地址，不预置端口。
 
-**Region & currency**: the price region decides where to query prices; the target currency decides whether to convert.
+**区域与货币**：价格区域决定去哪个区查价；目标货币决定是否换算显示。
 
-## Wishlist notes
+## 愿望单说明
 
-Steam has no public API for third-party wishlist writes, so:
+Steam 未开放第三方静默写入愿望单的 API，因此：
 
-- **Read**: scrape the public wishlist page, cached for 10 minutes, with manual refresh.
-- **Add / remove**: open the game page and use the official button while logged in to Steam, then hit "Refresh" back in the app.
+- **读取**：从公开愿望单页读取真实清单，缓存 10 分钟，可手动刷新。
+- **加入 / 移除**：跳到游戏详情页，在已登录的 Steam 页面点官方按钮完成，回来点「刷新」同步。
 
-## Project structure
+## 项目结构
 
 ```
 electron/
-  config.cjs      centralized config: API endpoints, URL builders, rates, cache policy
-  main.cjs        main process: window, IPC, settings persistence, Steam ID detection
-  preload.cjs     secure bridge
-  steam-api.cjs   search / detail / reviews / wishlist / rates / network fallback
+  config.cjs      集中配置：API 端点、URL 构造、汇率、缓存策略
+  main.cjs        主进程：窗口、IPC、设置持久化、Steam ID 识别
+  preload.cjs     安全桥接
+  steam-api.cjs   检索 / 详情 / 评价 / 愿望单 / 汇率 / 网络降级
 src/
-  lib/config.ts   frontend URL builders, currency symbols, default settings
-  lib/format.ts   price and review-tier formatting
-  components/     store / detail / wishlist / settings
+  lib/config.ts   前端 URL 构造、币种符号、默认设置
+  lib/format.ts   价格与好评档位格式化
+  components/     商店 / 详情 / 愿望单 / 设置
 archive/
-  library-ui/     archived library UI (excluded from default build)
-  library-core/   archived library / achievement data layer (excluded from default build)
+  library-ui/     已归档的游戏库 UI（不进入默认构建）
+  library-core/   已归档的库存 / 成就数据层（不进入默认构建）
 ```
 
-## License
+## 许可
 
 [MIT](LICENSE) © 2026 Vox
 
-Built on open-source projects including Electron, React, and Vite; each dependency follows its own license.
+基于 Electron、React、Vite 等开源项目构建，各依赖遵循其各自许可。
