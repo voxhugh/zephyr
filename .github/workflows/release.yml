@@ -36,7 +36,8 @@ jobs:
         env:
           # 无签名证书，跳过签名工具；CI 不需要代理
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: npx electron-builder --win --x64
+        # 只构建不发布：Release 由下方 action-gh-release 统一处理，避免 tag 触发 electron-builder 二次发布索要 GH_TOKEN
+        run: npx electron-builder --win --x64 --publish never
 
       - name: List artifact
         run: Get-ChildItem release\*.exe | Select-Object Name, Length
