@@ -50,7 +50,7 @@ npm run dev          # dev mode, output in trash/dist
 npm run dist         # release build, NSIS installer in release/
 ```
 
-Daily builds go to `trash/dist` and launch via `start.bat`; only `npm run dist` produces the official installer.
+For development use `npm run dev` (renderer) or `npm run electron:dev` (full app); only `npm run dist` produces the official installer.
 
 ## First-time setup
 
