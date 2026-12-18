@@ -1,93 +1,210 @@
-# Zephyr · 一搜即达
+# Zephyr
 
-**简体中文** · [English](README.en.md)
+<p align="center">
+  <strong>一款轻快、专注的 Windows Steam 商店搜索工具</strong>
+</p>
 
-极速、克制的 Windows 桌面 **Steam 商店检索器**。
+<p align="center">
+  搜索游戏、查看折扣、了解玩家评价、探索热门与特惠。<br />
+  不必打开庞大的客户端，让找游戏这件事简单一点。
+</p>
 
-只做一件事：把查游戏、看折扣、看评价、看区域价格这件事做快、做干净。技术栈 Electron + React + TypeScript + Vite，浅色毛玻璃界面，透出桌面壁纸。
+<p align="center">
+  <a href="README.en.md">English</a> · 简体中文
+</p>
 
-**不包含**：库存同步、成就画像、API Key、本地镜像数据库。这些不是 Zephyr 的定位。
+<p align="center">
+  <a href="https://github.com/voxhugh/zephyr/releases/latest">下载最新版</a> ·
+  <a href="https://github.com/voxhugh/zephyr/issues">反馈问题</a>
+</p>
 
-## 截图
+---
 
-**商店搜索**
+## 预览
 
-![商店搜索](docs/screenshots/01-store.png)
+<p align="center">
+  <img src="docs/screenshots/01-store.png" alt="Zephyr 商店搜索界面" width="88%" />
+</p>
 
-**游戏详情**
+<p align="center">
+  <img src="docs/screenshots/02-detail.png" alt="Zephyr 游戏详情界面" width="88%" />
+</p>
 
-![游戏详情](docs/screenshots/02-detail.png)
+<p align="center">
+  <img src="docs/screenshots/03-wishlist.png" alt="Zephyr 愿望单界面" width="88%" />
+</p>
 
-**愿望单**
+<p align="center">
+  <img src="docs/screenshots/04-settings.png" alt="Zephyr 设置界面" width="88%" />
+</p>
 
-![愿望单](docs/screenshots/03-wishlist.png)
+## 为什么做 Zephyr？
 
-**设置**
+Steam 有海量游戏，但很多时候，我们只想快速回答几个问题：
 
-![设置](docs/screenshots/04-settings.png)
+- 这款游戏现在叫什么、长什么样？
+- 当前有没有折扣，售价是多少？
+- 玩家评价怎么样，大家常用什么标签描述它？
+- 其他 Steam 定价区域的价格如何？
+- 最近有哪些值得留意的热门或特惠游戏？
+
+Zephyr 把这些常用信息集中到一个轻量的桌面界面里。它专注于 **Steam 商店搜索与信息浏览**，而不是试图取代 Steam 客户端。
 
 ## 功能
 
-- 中文 / 英文搜索游戏，名称跟随所选区域语言
-- 显示封面、原价 / 现价、折扣角标、好评率分档、玩家标签
-- 价格区域切换 + 目标货币换算（港区价旁标注 `¥255.4`）
-- 游戏详情：简介、开发商、发行日期、媒体评分、玩家标签
-- 真实愿望单：读取公开愿望单；加入 / 移除跳 Steam 官方页
-- 网络双通道降级：主通道失败自动切直连，覆盖 403 / 429 / 超时 / 连接失败
-- 内存缓存与请求合并，降低限流概率；磁盘缓存定期自动清理
+### 🔎 搜索与探索
 
-## 快速开始
+- 按游戏名称搜索 Steam 商店。
+- 浏览游戏封面、名称、价格和折扣信息。
+- 从 Steam 官方商店数据中探索热销与特惠游戏。
+- 通过“换一批”浏览不同的探索结果，减少重复查找。
 
-**安装版**：双击 `release/Zephyr-1.2.0-setup.exe`，按向导安装（可选目录、桌面与开始菜单快捷方式），无捆绑。
+### 💰 价格与区域
 
-**开发**：
+- 同时展示原价、当前售价和折扣幅度。
+- 切换 Steam 商店定价区域，查看对应区域的价格。
+- 支持目标货币换算，方便比较不同货币下的价格。
+- 汇率数据带缓存，并提供离线兜底汇率。
+
+### ⭐ 游戏信息
+
+- 查看游戏详情、简介及商店元信息。
+- 查看 Steam 玩家评价与好评情况。
+- 浏览玩家标签，快速了解游戏类型与特点。
+
+### ❤️ 愿望单
+
+- 通过 Steam ID 64 读取公开愿望单。
+- 支持手动刷新愿望单数据。
+- 添加或移除游戏时跳转到 Steam 官方页面完成操作。
+
+### ⚡ 网络与性能
+
+- 支持系统代理及手动代理配置。
+- 网络请求具备重试与备用直连处理逻辑。
+- 使用内存缓存、磁盘缓存及请求合并，减少重复请求。
+- 对缓存数据设置有效期，并清理过期的历史缓存文件。
+
+## 下载与安装
+
+**适用平台：Windows x64**
+
+前往 [GitHub Releases](https://github.com/voxhugh/zephyr/releases/latest) 下载最新安装包。
+
+当前最新发布版本：**v1.2.0**
+
+也可以直接下载：
+
+[Zephyr-1.2.0-setup.exe](https://github.com/voxhugh/zephyr/releases/download/v1.2.0/Zephyr-1.2.0-setup.exe)
+
+下载后运行安装程序，按提示完成安装即可。
+
+## 首次使用
+
+### 1. 配置 Steam ID 64
+
+愿望单功能需要 Steam ID 64。Zephyr 会尝试从本机 Steam 安装信息中识别，也可以在设置中手动填写。
+
+请确保 Steam 愿望单对外公开，否则应用无法读取愿望单内容。
+
+### 2. 配置价格区域与目标货币
+
+- **价格区域**决定查询哪个 Steam 商店区域的价格。
+- **目标货币**用于价格换算。
+
+两项设置相互独立，可以按自己的需要组合。
+
+### 3. 配置网络代理（可选）
+
+如果访问 Steam 商店不稳定，可以在设置中使用系统代理，或填写自己的代理地址。
+
+## 愿望单工作方式
+
+Zephyr 读取的是 Steam 公开愿望单，不需要在应用内登录 Steam，也不需要填写 Steam Web API Key。
+
+由于应用不直接代替用户操作 Steam 账户，添加和移除愿望单项目会打开对应的 Steam 官方页面。完成操作后，回到 Zephyr 手动刷新即可同步最新数据。
+
+## 开发与构建
+
+### 环境要求
+
+- Windows x64（桌面应用运行与打包目标）
+- Node.js
+- npm
+
+### 获取源码
 
 ```bash
 git clone https://github.com/voxhugh/zephyr.git
 cd zephyr
 npm install
-npm run dev          # 开发模式，产物在 trash/dist
-npm run dist         # 发行构建，NSIS 安装包输出到 release/
 ```
 
-日常开发用 `npm run dev`（渲染层）或 `npm run electron:dev`（完整应用）；只有 `npm run dist` 产出正式安装包。
+### 启动开发环境
 
-## 首次配置
+仅启动前端开发服务器：
 
-只需一项：
+```bash
+npm run dev
+```
 
-- **Steam ID 64**：读取公开愿望单用。可自动从本机 Steam 目录识别，也可在个人资料页复制。不需要 API Key，不需要登录。
+启动完整 Electron 桌面应用：
 
-**代理**：跟随系统（推荐）或自定义完整地址，不预置端口。
+```bash
+npm run electron:dev
+```
 
-**区域与货币**：价格区域决定去哪个区查价；目标货币决定是否换算显示。
+### 构建安装包
 
-## 愿望单说明
+```bash
+npm run dist
+```
 
-Steam 未开放第三方静默写入愿望单的 API，因此：
+构建产物输出到项目的 `release/` 目录。
 
-- **读取**：从公开愿望单页读取真实清单，缓存 10 分钟，可手动刷新。
-- **加入 / 移除**：跳到游戏详情页，在已登录的 Steam 页面点官方按钮完成，回来点「刷新」同步。
+## 技术栈
+
+| 技术 | 用途 |
+| --- | --- |
+| Electron | 桌面应用运行环境 |
+| React | 用户界面 |
+| TypeScript | 类型系统 |
+| Vite | 前端开发与构建 |
+| electron-builder | Windows 安装包打包 |
 
 ## 项目结构
 
-```
-electron/
-  config.cjs      集中配置：API 端点、URL 构造、汇率、缓存策略
-  main.cjs        主进程：窗口、IPC、设置持久化、Steam ID 识别
-  preload.cjs     安全桥接
-  steam-api.cjs   检索 / 详情 / 评价 / 愿望单 / 汇率 / 网络降级
-src/
-  lib/config.ts   前端 URL 构造、币种符号、默认设置
-  lib/format.ts   价格与好评档位格式化
-  components/     商店 / 详情 / 愿望单 / 设置
-archive/
-  library-ui/     已归档的游戏库 UI（不进入默认构建）
-  library-core/   已归档的库存 / 成就数据层（不进入默认构建）
+```text
+zephyr/
+├── electron/       # Electron 主进程、预加载脚本与 Steam 数据请求
+├── src/            # React 前端界面与组件
+├── public/         # 前端静态资源
+├── build/          # 应用构建资源
+├── docs/
+│   └── screenshots/  # README 界面截图
+├── archive/        # 已归档的旧功能实现
+├── README.md
+└── README.en.md
 ```
 
-## 许可
+## 项目范围
 
-[MIT](LICENSE) © 2026 Vox
+Zephyr 的目标是做好 Steam 商店搜索、价格浏览、游戏信息查看与愿望单查看。
 
-基于 Electron、React、Vite 等开源项目构建，各依赖遵循其各自许可。
+它不是 Steam 客户端，也不负责启动、更新或管理本地安装的游戏。旧版游戏库相关实现保留在归档目录中，不属于当前默认应用的核心功能。
+
+## 反馈与贡献
+
+发现问题或有功能建议？欢迎通过 [GitHub Issues](https://github.com/voxhugh/zephyr/issues) 提交反馈。
+
+如果你希望参与开发，也欢迎 Fork 仓库并提交 Pull Request。
+
+## License
+
+本项目基于 [MIT License](LICENSE) 开源。
+
+---
+
+<p align="center">
+  <strong>Zephyr — Find your next game, instantly.</strong>
+</p>
