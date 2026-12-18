@@ -1,0 +1,73 @@
+{
+  "name": "zephyr",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Zephyr 一搜即达 — 极速 Steam 商店检索桌面应用",
+  "author": "Vox",
+  "license": "MIT",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "electron:dev": "npm run build && electron .",
+    "build": "tsc -b && vite build",
+    "build:release": "set ZEPHYR_RELEASE_BUILD=1&& tsc -b && vite build",
+    "dist": "npm run build:release && electron-builder --win --x64",
+    "dist:dir": "npm run build:release && electron-builder --win --dir",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^38.0.0",
+    "electron-builder": "^25.1.8",
+    "oxlint": "^1.97.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3"
+  },
+  "build": {
+    "appId": "com.zephyr.app",
+    "productName": "Zephyr",
+    "compression": "maximum",
+    "asar": true,
+    "npmRebuild": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json",
+      "LICENSE",
+      "!node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Zephyr-${version}-setup.${ext}",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    }
+  }
+}
