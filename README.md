@@ -50,7 +50,7 @@ npm run dev          # 开发模式，产物在 trash/dist
 npm run dist         # 发行构建，NSIS 安装包输出到 release/
 ```
 
-日常构建进 `trash/dist`，用 `start.bat` 启动；只有 `npm run dist` 产出正式安装包。
+日常开发用 `npm run dev`（渲染层）或 `npm run electron:dev`（完整应用）；只有 `npm run dist` 产出正式安装包。
 
 ## 首次配置
 
