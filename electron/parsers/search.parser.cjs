@@ -1,16 +1,17 @@
 /** Pure parsing helpers for Steam search-page HTML. */
-/** Parse localized price text into minor units. */
-function formattedToCents(text, currency, zeroDecimalCurrencies) {
+/** Parse localized price text into minor units (cents). Steam exposes every currency,
+ * including JPY/KRW/TWD, as minor units in its APIs, so HTML text must use the same scale. */
+function formattedToCents(text) {
   if (!text) return 0
   const m = text.replace(/,/g, '').match(/[\d.]+/)
   if (!m) return 0
   const num = parseFloat(m[0])
   if (isNaN(num)) return 0
-  return zeroDecimalCurrencies.has(currency) ? Math.round(num) : Math.round(num * 100)
+  return Math.round(num * 100)
 }
 
 /** Parse localized Steam search results and prices. Review data comes from each row's own tooltip. */
-function parseSearchHtml(html, currency, zeroDecimalCurrencies, parseTooltipReview) {
+function parseSearchHtml(html, currency, parseTooltipReview) {
   const items = []
   if (!html) return items
   const anchors = html.split(/<a\s/).slice(1)
@@ -35,8 +36,8 @@ function parseSearchHtml(html, currency, zeroDecimalCurrencies, parseTooltipRevi
     const origTxt = origM ? origM[1].trim() : ''
     let initial = 0, final = 0
     if (finalTxt && !/free|免费/i.test(finalTxt)) {
-      final = formattedToCents(finalTxt, currency, zeroDecimalCurrencies)
-      initial = origTxt ? formattedToCents(origTxt, currency, zeroDecimalCurrencies) : final
+      final = formattedToCents(finalTxt)
+      initial = origTxt ? formattedToCents(origTxt) : final
     }
     const isFree = /free|免费/i.test(finalTxt)
     const price = (final || initial || isFree)

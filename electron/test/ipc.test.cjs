@@ -173,10 +173,15 @@ test('normalizes persisted settings and preserves valid Steam IDs', () => {
       cc: 'CN',
       targetCurrency: 'AUTO',
       showMedia: true,
+      apiKey: 'legacy-secret',
+      themeMigrated: true,
     }))
-    assert.equal(store.load().steamId, '76561198000000000')
-    assert.equal(store.load().showMedia, true)
-    assert.equal(store.load().autoCheckUpdates, true)
+    const loaded = store.load()
+    assert.equal(loaded.steamId, '76561198000000000')
+    assert.equal(loaded.showMedia, true)
+    assert.equal(loaded.autoCheckUpdates, true)
+    assert.equal('apiKey' in loaded, false)
+    assert.equal('themeMigrated' in loaded, false)
 
     fs.writeFileSync(file, JSON.stringify({ steamId: 'not-valid', proxy: 'unknown' }))
     const normalized = store.load()

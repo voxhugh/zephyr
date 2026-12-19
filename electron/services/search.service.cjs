@@ -1,6 +1,6 @@
 /** Steam store search orchestration. Network and parsing are injected dependencies. */
 function createSearchService({
-  endpoints, cacheConfig, currencyByRegion, zeroDecimalCurrencies,
+  endpoints, cacheConfig, currencyByRegion,
   getJSON, getText, parseSearchHtml, getFresh, setBounded, runInFlight,
 }) {
   const searchCache = new Map()
@@ -16,7 +16,7 @@ async function searchStore(term, cc = 'CN', lang = 'schinese') {
   try {
     const url = endpoints.urls.searchPage(normalizedTerm, cc, lang)
     const html = await getText(url, { retries: 1 })
-    const items = parseSearchHtml(html, currency, zeroDecimalCurrencies)
+    const items = parseSearchHtml(html, currency)
     if (items.length > 0) {
       const data = { total: items.length, items }
       setBounded(searchCache, cacheKey, { ts: Date.now(), data }, cacheConfig.CACHE_MAX_ENTRIES)
