@@ -6,6 +6,7 @@ export interface Settings {
   proxy: 'system' | 'custom'
   customProxy: string
   showMedia: boolean
+  autoCheckUpdates: boolean
   theme: 'geek'
 }
 
@@ -89,6 +90,17 @@ export interface SteamVaultBridge {
   getDiscover(cc?: string, lang?: string): Promise<IpcResult<DiscoverItem[]>>
   openExternal(url: string): Promise<IpcResult<void>>
   getWishlist(force?: boolean): Promise<IpcResult<WishlistItem[]>>
+  getUpdateStatus(): Promise<IpcResult<UpdateStatus>>
+  checkForUpdates(): Promise<IpcResult<UpdateStatus>>
+  downloadUpdate(): Promise<IpcResult<UpdateStatus>>
+  onUpdateStatus(callback: (status: UpdateStatus) => void): () => void
+}
+
+export interface UpdateStatus {
+  state: 'unsupported' | 'idle' | 'checking' | 'available' | 'up-to-date' | 'downloading' | 'installing' | 'error'
+  message: string
+  version?: string
+  percent?: number
 }
 
 export interface DiscoverItem {
