@@ -19,7 +19,8 @@
   "dependencies": {
     "lucide-react": "^0.468.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "electron-updater": "6.8.12"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -47,7 +48,8 @@
       "shared/**/*",
       "package.json",
       "LICENSE",
-      "!node_modules/**/*"
+      "!node_modules/**/*",
+      "node_modules/electron-updater/**/*"
     ],
     "win": {
       "target": [
@@ -72,6 +74,14 @@
       "shortcutName": "Zephyr",
       "uninstallDisplayName": "Zephyr"
     },
-    "executableName": "Zephyr"
+    "executableName": "Zephyr",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "voxhugh",
+        "repo": "zephyr",
+        "releaseType": "release"
+      }
+    ]
   }
 }

@@ -49,6 +49,7 @@ jobs:
           path: |
             release/*.exe
             release/*.exe.blockmap
+            release/latest.yml
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -58,4 +59,5 @@ jobs:
           files: |
             release/*.exe
             release/*.exe.blockmap
+            release/latest.yml
           generate_release_notes: true
