@@ -76,6 +76,15 @@ To build the Windows installer:
 npm run dist
 ```
 
+## Development Standards & Maintenance Guide
+
+<div align="center">
+  <strong>Required reading for developers and coding agents</strong>
+  <p>Before adding features, fixing bugs, or modifying existing code, read and follow the <a href="docs/development/README.md">Zephyr Developer &amp; Maintenance Guide</a>.</p>
+  <p>The guide defines the project architecture, module boundaries, coding conventions, IPC security, networking and caching rules, testing requirements, and Git / CI / release workflow. Do not bypass established layers or introduce inconsistent implementations.</p>
+</div>
+
+
 ## Contributing
 
 Feel free to open an [Issue](https://github.com/voxhugh/zephyr/issues) to report bugs or share ideas, or submit a [Pull Request](https://github.com/voxhugh/zephyr/pulls) to help improve Zephyr.
