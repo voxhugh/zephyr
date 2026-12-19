@@ -6,11 +6,10 @@
  * 不散落域名、符号表或写死的热词。
  */
 import type { DiscoverItem, Settings } from '../types'
+import steamResources from '../../shared/steam-resources.json'
 
 /** Steam 服务域名（与 electron/config.cjs 保持一致） */
-const STEAM_STORE_ORIGIN = 'https://store.steampowered.com'
-const STEAM_CDN_ORIGIN = 'https://shared.fastly.steamstatic.com'
-const STEAM_CAPSULE_PATH = '/store_item_assets/steam/apps'
+const { steamStoreOrigin: STEAM_STORE_ORIGIN, steamCdnOrigin: STEAM_CDN_ORIGIN, steamCapsulePath: STEAM_CAPSULE_PATH } = steamResources
 
 /** 前端用到的 URL 构造函数 */
 export const urls = {
