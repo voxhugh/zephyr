@@ -396,8 +396,8 @@ input, select { outline: none; color: inherit; }
 .price-final { font-size: 21px; font-weight: 800; color: #1a3f8c; letter-spacing: -0.3px; }
 .store-link { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 11px; font-size: 12px; color: #fff; background: linear-gradient(135deg, #2a475e, #1b2838); border: 1px solid var(--stroke-strong); transition: all 0.2s; }
 .store-link:hover { background: linear-gradient(135deg, #3d6486, #243b52); transform: translateY(-1px); }
-.detail-desc { font-size: 13px; line-height: 1.75; color: var(--text-dim); margin-bottom: 20px; }
-.detail-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.detail-desc { font-size: 13px; line-height: 1.75; color: var(--text-dim); margin-bottom: 20px; min-height: calc(1.75em * 2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.detail-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; margin-bottom: 22px; }
 .info-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.6); border: 1px solid var(--stroke); }
 .info-item > svg { color: var(--accent); flex-shrink: 0; margin-top: 2px; }
 .info-item > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -406,8 +406,9 @@ input, select { outline: none; color: inherit; }
 .tags-section { margin-bottom: 22px; }
 .tags-section h3 { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: #121821; margin-bottom: 12px; }
 .tags-section h3 svg { color: var(--accent-2); }
-.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tags { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; min-height: 29px; }
 .tag { padding: 6px 12px; border-radius: 16px; font-size: 11.5px; color: var(--text-dim); background: rgba(109,139,255,0.1); border: 1px solid rgba(109,139,255,0.18); animation: tagIn 0.28s var(--ease) both; }
+.tag-placeholder { color: transparent; background: transparent; border-color: transparent; animation: none; }
 @keyframes tagIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .tag.genre { color: #2a3444; font-weight: 600; background: rgba(255,255,255,0.7); border-color: rgba(120,135,160,0.2); }
 .media-tabs { display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--stroke); padding-bottom: 12px; }
