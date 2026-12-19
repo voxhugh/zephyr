@@ -8,7 +8,6 @@ contextBridge.exposeInMainWorld('steamVault', {
   detectSteamId: () => call('detect-steam-id'),
   searchStore: (term, cc, lang) => call('search-store', term, cc, lang),
   getAppDetails: (appid, includeMedia) => call('get-app-details', appid, includeMedia),
-  getStoreMeta: (appid) => call('get-store-meta', appid),
   getStoreReviews: (appid) => call('get-store-reviews', appid),
   getUserTags: (appid) => call('get-user-tags', appid),
   getExchangeRates: () => call('get-exchange-rates'),

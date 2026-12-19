@@ -30,7 +30,7 @@ const { getAppDetails } = createDetailsService({
   endpoints, cacheConfig, detailFiltersConfig: appConfig.DETAIL_FILTERS,
   getJSON, normalizeDetails, getFresh, setBounded,
 })
-const { fetchStoreHtml, getStoreMeta, getStoreReviews, getUserTags } = createStoreMetaService({
+const { fetchStoreHtml, getStoreReviews, getUserTags } = createStoreMetaService({
   endpoints, appConfig, cacheConfig, networkConfig,
   getJSON, getText, parseReviews, parseUserTags, getFresh, setBounded,
 })
@@ -63,6 +63,6 @@ function cleanupCaches() {
 }
 
 module.exports = {
-  applyProxy, cleanupCaches, searchStore, getAppDetails, getStoreMeta, getStoreReviews, getUserTags,
+  applyProxy, cleanupCaches, searchStore, getAppDetails, getStoreReviews, getUserTags,
   fetchStoreHtml, parseUserTags, parseReviews, getExchangeRates, getWishlist, getDiscover,
 }

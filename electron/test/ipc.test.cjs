@@ -81,6 +81,43 @@ function createIpcHarness({ saveSettings, applyProxySettings, initial = currentS
   return { handlers, getSettings: () => settings }
 }
 
+function createSteamHarness() {
+  const handlers = new Map()
+  const calls = []
+  const steam = {
+    getStoreReviews: (...args) => { calls.push(['getStoreReviews', ...args]); return 'reviews' },
+    getUserTags: (...args) => { calls.push(['getUserTags', ...args]); return ['tag'] },
+  }
+  registerIpcHandlers({
+    ipcMain: { handle: (name, handler) => handlers.set(name, handler) },
+    shell: { openExternal: async () => undefined },
+    steam,
+    getSettings: () => currentSettings,
+    saveSettings: () => true,
+    detectSteamId: async () => [],
+    applyProxySettings: async () => {},
+  })
+  return { handlers, calls }
+}
+
+test('detail IPC handlers validate app ID and pass through valid requests', async () => {
+  const { handlers, calls } = createSteamHarness()
+
+  for (const channel of ['get-store-reviews', 'get-user-tags']) {
+    const rejected = await handlers.get(channel)({}, 'not-an-id')
+    assert.equal(rejected.ok, false)
+    assert.match(rejected.error, /app ID/i)
+
+    const accepted = await handlers.get(channel)({}, 570)
+    assert.equal(accepted.ok, true)
+  }
+
+  assert.deepEqual(calls, [
+    ['getStoreReviews', 570, 'CN', 'schinese'],
+    ['getUserTags', 570, 'CN', 'schinese'],
+  ])
+})
+
 test('awaits proxy application before committing new settings', async () => {
   const calls = []
   const harness = createIpcHarness({

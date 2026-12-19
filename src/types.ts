@@ -85,7 +85,6 @@ export interface SteamVaultBridge {
   detectSteamId(): Promise<IpcResult<DetectedAccount[]>>
   searchStore(term: string, cc?: string, lang?: string): Promise<IpcResult<{ total: number; items: SearchItem[] }>>
   getAppDetails(appid: number, includeMedia?: boolean): Promise<IpcResult<AppDetails>>
-  getStoreMeta(appid: number): Promise<IpcResult<{ reviews: Reviews | null; tags: string[] }>>
   getStoreReviews(appid: number): Promise<IpcResult<Reviews | null>>
   getUserTags(appid: number): Promise<IpcResult<string[]>>
   getExchangeRates(): Promise<IpcResult<Record<string, number>>>

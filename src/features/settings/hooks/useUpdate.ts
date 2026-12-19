@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { UpdateStatus } from '../../../types'
 
 const BUSY_STATES = ['checking', 'downloading', 'installing']
@@ -6,27 +6,36 @@ const BUSY_STATES = ['checking', 'downloading', 'installing']
 export function useUpdate() {
   const [status, setStatus] = useState<UpdateStatus>({ state: 'idle', message: '尚未检查更新' })
   const [busy, setBusy] = useState(false)
+  const mounted = useRef(true)
+  // A ref lock avoids the stale-closure window where two clicks both see busy === false.
+  const busyRef = useRef(false)
 
   useEffect(() => {
-    let active = true
+    mounted.current = true
     window.steamVault.getUpdateStatus().then(res => {
-      if (active && res.ok && res.data) setStatus(res.data)
+      if (mounted.current && res.ok && res.data) setStatus(res.data)
     })
     const unsubscribe = window.steamVault.onUpdateStatus(next => {
-      if (active) setStatus(next)
+      if (mounted.current) setStatus(next)
     })
-    return () => { active = false; unsubscribe() }
+    return () => {
+      mounted.current = false
+      unsubscribe()
+    }
   }, [])
 
   const run = async (action: () => Promise<{ ok: boolean; data?: UpdateStatus; error?: string }>, fallback: string) => {
-    if (busy) return
+    if (busyRef.current) return
+    busyRef.current = true
     setBusy(true)
     try {
       const res = await action()
+      if (!mounted.current) return
       if (!res.ok) setStatus({ state: 'error', message: res.error || fallback })
       else if (res.data) setStatus(res.data)
     } finally {
-      setBusy(false)
+      busyRef.current = false
+      if (mounted.current) setBusy(false)
     }
   }
 

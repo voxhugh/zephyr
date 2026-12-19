@@ -140,13 +140,7 @@ function createStoreMetaService({
     try { return await promise } finally { tagsInFlight.delete(key) }
   }
 
-  /** Combined view for compatibility with the original single-call contract. */
-  async function getStoreMeta(appid, cc = 'CN', lang = 'schinese') {
-    const [reviews, tags] = await Promise.all([getStoreReviews(appid, cc, lang), getUserTags(appid, cc, lang)])
-    return { reviews, tags }
-  }
-
-  return { fetchStoreHtml, getStoreReviews, getUserTags, getStoreMeta }
+  return { fetchStoreHtml, getStoreReviews, getUserTags }
 }
 
 module.exports = { createStoreMetaService }
