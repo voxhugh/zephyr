@@ -24,7 +24,6 @@ interface Props {
 export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showMedia, targetCurrency, rates }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [wishDiscountOnly, setWishDiscountOnly] = useState(false)
-  // Load discovery suggestions in the background and keep fallback terms on failure.
   const [discoverPool, setDiscoverPool] = useState<DiscoverItem[]>(FALLBACK_DISCOVER)
   const discoverSeed = useRef((Math.random() * 0xffffffff) >>> 0)
   const { wishlist, wishLoading, loadWishlist } = useWishlist(onWishlistCount)
@@ -35,8 +34,6 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
   )
   const shownWishlist = wishDiscountOnly ? discountedWishlist : wishlist
 
-
-  // Discovery loads independently and never blocks search.
   useEffect(() => {
     let alive = true
     window.steamVault.getDiscover(cc, lang).then((res) => {
@@ -50,7 +47,6 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
     [discoverPool]
   )
 
-  // Manage wishlist entries on the Steam store page; direct add/remove endpoints are unsupported.
   const toggleWish = useCallback((item: CardItem, _isIn: boolean) => {
     window.steamVault.openExternal(urls.storePage(item.appid))
   }, [])
@@ -61,7 +57,7 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
     inputRef.current?.focus()
   }, [])
 
-  const { detailAppid, detail, reviews, userTags, detailLoading, openDetail, closeDetail } = useGameDetails(showMedia)
+  const { detailAppid, detail, reviews, reviewsLoading, userTags, detailLoading, openDetail, closeDetail } = useGameDetails(showMedia)
 
   const openOfficialWishlist = () => window.steamVault.openExternal(urls.officialWishlist())
 
@@ -196,6 +192,7 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
           appid={detailAppid}
           detail={detail}
           reviews={reviews}
+          reviewsLoading={reviewsLoading}
           userTags={userTags}
           loading={detailLoading}
           showMedia={showMedia}
@@ -209,4 +206,3 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
     </div>
   )
 }
-

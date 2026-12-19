@@ -18,80 +18,76 @@ function createWishlistService({
   const wishlistCache = new Map()
   const wishlistInFlight = new Map()
 
-/** Enrich wishlist entries individually with bounded concurrency; batch appdetails requests return HTTP 400. */
-async function getWishlist(steamid, cc = 'CN', lang = 'schinese', force = false) {
-  if (!steamid) throw new Error('未设置 Steam ID')
-  const key = `${steamid}|${cc}|${lang}`
-  const cached = !force ? getFresh(wishlistCache, key, cacheConfig.CACHE_TTL.wishlist) : undefined
-  if (cached) return cached
-  // Deduplicate requests by account, region, and language, including forced refreshes.
-  return runInFlight(wishlistInFlight, key, async () => {
-    const url = endpoints.urls.wishlist(steamid, lang, cc)
-    const html = await getText(url, { retries: 1 })
-    // Unescape the embedded SSR payload before parsing.
-    const unescaped = html.replace(/\\"/g, '"')
-    const m = unescaped.match(/"steamid":"?(\d+)"?,"items":\[/)
-    if (!m) throw new Error('无法读取愿望单（可能设为私密）')
-    // Match nested arrays safely; category_ids may contain brackets.
-    const start = m.index + m[0].length - 1
-    let depth = 0, end = -1
-    for (let i = start; i < unescaped.length; i++) {
-      const c = unescaped[i]
-      if (c === '[') depth++
-      else if (c === ']') { depth--; if (depth === 0) { end = i; break } }
-    }
-    if (end < 0) throw new Error('愿望单数据格式异常')
-    const arr = JSON.parse(unescaped.slice(start, end + 1))
-    const items = arr.map((x) => ({ appid: Number(x.appid), dateAdded: Number(x.date_added) || 0 }))
+  /** Enrich wishlist entries individually with bounded concurrency; batch appdetails requests return HTTP 400. */
+  async function getWishlist(steamid, cc = 'CN', lang = 'schinese', force = false) {
+    if (!steamid) throw new Error('未设置 Steam ID')
+    const key = `${steamid}|${cc}|${lang}`
+    const cached = !force ? getFresh(wishlistCache, key, cacheConfig.CACHE_TTL.wishlist) : undefined
+    if (cached) return cached
 
-    // Reuse embedded StoreItem data to avoid redundant requests.
-    const detailMap = parseSsrStoreItems(unescaped, cc, currencyByRegion, endpoints.urls.headerImage)
+    return runInFlight(wishlistInFlight, key, async () => {
+      const url = endpoints.urls.wishlist(steamid, lang, cc)
+      const html = await getText(url, { retries: 1 })
+      const unescaped = html.replace(/\\\"/g, '"')
+      const match = unescaped.match(/"steamid"\s*:\s*"?([0-9]+)"?\s*,\s*"items"\s*:\s*\[/)
+      if (!match) throw new Error('无法读取愿望单（可能设为私密）')
+      const start = match.index + match[0].length - 1
+      let depth = 0, end = -1
+      for (let i = start; i < unescaped.length; i++) {
+        const char = unescaped[i]
+        if (char === '[') depth++
+        else if (char === ']') { depth--; if (depth === 0) { end = i; break } }
+      }
+      if (end < 0) throw new Error('愿望单数据格式异常')
+      const arr = JSON.parse(unescaped.slice(start, end + 1))
+      const items = arr.map((item) => ({ appid: Number(item.appid), dateAdded: Number(item.date_added) || 0 }))
+        .filter((item) => Number.isSafeInteger(item.appid) && item.appid > 0)
 
-    // Fetch only missing entries with bounded concurrency.
-    const missing = items.filter((it) => !detailMap[String(it.appid)])
-    await mapLimit(missing, networkConfig.WISHLIST_DETAIL_CONCURRENCY, async (it) => {
-      const appid = it.appid
-      try {
-        const data = await getJSON(endpoints.urls.appDetails(appid, cc, lang, 'basic,price_overview'))
-        const v = data && data[String(appid)]
-        if (!v || !v.success || !v.data) return
-        const d = v.data
-        const po = d.price_overview
-        detailMap[String(appid)] = {
-          appid,
-          name: d.name || `App ${appid}`,
-          image: d.header_image || '',
-          price: po
-            ? {
-                currency: po.currency,
-                initial: po.initial,
-                final: po.final,
-                discount: po.discount_percent,
-                initialFormatted: po.initial_formatted,
-                finalFormatted: po.final_formatted,
-              }
-            : d.is_free
-              ? { currency: '', initial: 0, final: 0, discount: 0, initialFormatted: '免费', finalFormatted: '免费' }
-              : null,
-          percent: null,
-          platforms: d.platforms || {},
-        }
-      } catch (e) { /* Keep processing when an individual item fails. */ }
-    })
-
-    // Show recently added games first.
-    items.sort((a, b) => b.dateAdded - a.dateAdded)
-    const result = items
-      .map((it) => detailMap[String(it.appid)] || {
-        appid: it.appid, name: `App ${it.appid}`, image: '', price: null, percent: null, platforms: {},
+      const detailMap = parseSsrStoreItems(unescaped, cc, currencyByRegion, endpoints.urls.headerImage)
+      const missing = items.filter((item) => !detailMap[String(item.appid)])
+      await mapLimit(missing, networkConfig.WISHLIST_DETAIL_CONCURRENCY, async (item) => {
+        const appid = item.appid
+        try {
+          const data = await getJSON(endpoints.urls.appDetails(appid, cc, lang, 'basic,price_overview'))
+          const entry = data && data[String(appid)]
+          if (!entry || !entry.success || !entry.data) return
+          const details = entry.data
+          const priceOverview = details.price_overview
+          detailMap[String(appid)] = {
+            appid,
+            name: details.name || `App ${appid}`,
+            image: details.header_image || endpoints.urls.headerImage(appid),
+            price: priceOverview
+              ? {
+                  currency: priceOverview.currency,
+                  initial: priceOverview.initial,
+                  final: priceOverview.final,
+                  discount: priceOverview.discount_percent,
+                  initialFormatted: priceOverview.initial_formatted,
+                  finalFormatted: priceOverview.final_formatted,
+                }
+              : details.is_free
+                ? { currency: '', initial: 0, final: 0, discount: 0, initialFormatted: '免费', finalFormatted: '免费' }
+                : null,
+            percent: null,
+            platforms: details.platforms || {},
+          }
+        } catch {}
       })
-      // Omit entries whose names remain unavailable.
-      .filter((x) => x.name && x.name !== `App ${x.appid}`)
-    setBounded(wishlistCache, key, { ts: Date.now(), data: result }, cacheConfig.CACHE_MAX_ENTRIES)
-    return result
-  })
-}
 
+      items.sort((a, b) => b.dateAdded - a.dateAdded)
+      const result = items.map((item) => detailMap[String(item.appid)] || {
+        appid: item.appid,
+        name: `未知游戏 #${item.appid}`,
+        image: endpoints.urls.headerImage(item.appid),
+        price: null,
+        percent: null,
+        platforms: {},
+      })
+      setBounded(wishlistCache, key, { ts: Date.now(), data: result }, cacheConfig.CACHE_MAX_ENTRIES)
+      return result
+    })
+  }
 
   return { getWishlist }
 }

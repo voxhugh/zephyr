@@ -9,6 +9,7 @@ export function useGameDetails(showMedia: boolean) {
   const [detail, setDetail] = useState<AppDetails | null>(null)
   const [detailSeed, setDetailSeed] = useState<AppDetails | null>(null)
   const [reviews, setReviews] = useState<Reviews | null>(null)
+  const [reviewsLoading, setReviewsLoading] = useState(false)
   const [userTags, setUserTags] = useState<string[]>([])
   const [detailLoading, setDetailLoading] = useState(false)
   const requestId = useRef(0)
@@ -20,21 +21,22 @@ export function useGameDetails(showMedia: boolean) {
     setDetail(null)
     setDetailSeed(seed ? seedToDetails(appid, seed, seedHasHeader) : null)
     setReviews(null)
+    setReviewsLoading(true)
     setUserTags([])
     setDetailLoading(true)
 
     const preload = new Image()
     preload.src = urls.headerImage(appid)
 
-    // Fetch detail and supplementary metadata concurrently; reviews no longer wait for the larger detail response.
     const metaRequest = window.steamVault.getStoreMeta(appid)
       .then((metaResult) => {
         if (id !== requestId.current || !metaResult.ok || !metaResult.data) return
         setReviews(metaResult.data.reviews)
         setUserTags(metaResult.data.tags)
       })
-      .catch(() => {
-        // Reviews and tags are supplementary and must not block the detail view.
+      .catch(() => {})
+      .finally(() => {
+        if (id === requestId.current) setReviewsLoading(false)
       })
 
     try {
@@ -45,7 +47,7 @@ export function useGameDetails(showMedia: boolean) {
         setDetail(data.headerImage || !seedHeader ? data : { ...data, headerImage: seedHeader })
       }
     } catch {
-      // Detail metadata is optional; the seed card remains visible as a fallback.
+      // Keep the seed card visible when detail metadata is unavailable.
     } finally {
       if (id === requestId.current) setDetailLoading(false)
     }
@@ -59,6 +61,7 @@ export function useGameDetails(showMedia: boolean) {
     setDetail(null)
     setDetailSeed(null)
     setReviews(null)
+    setReviewsLoading(false)
     setUserTags([])
     setDetailLoading(false)
   }, [])
@@ -67,6 +70,7 @@ export function useGameDetails(showMedia: boolean) {
     detailAppid,
     detail: detail ?? detailSeed,
     reviews,
+    reviewsLoading,
     userTags,
     detailLoading,
     openDetail,

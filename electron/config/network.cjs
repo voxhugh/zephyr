@@ -5,5 +5,6 @@ const HTTP_HEADERS = {
   ageGateCookie: 'birthtime=283993201; lastagecheckage=1-January-1979; wants_mature_content=1; mature_content=1',
 }
 const NETWORK = { timeoutMs: 20000, retryBaseDelayMs: 500, retryCount: 1 }
+const STORE_META_TIMEOUT_MS = 12000
 const WISHLIST_DETAIL_CONCURRENCY = 8
-module.exports = { HTTP_HEADERS, NETWORK, WISHLIST_DETAIL_CONCURRENCY }
+module.exports = { HTTP_HEADERS, NETWORK, STORE_META_TIMEOUT_MS, WISHLIST_DETAIL_CONCURRENCY }
