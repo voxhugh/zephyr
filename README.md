@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/voxhugh/zephyr/dev/public/favicon.png" alt="Zephyr 品牌图标" width="144" />
+  <img src="public/favicon.png" alt="Zephyr 品牌图标" width="144" />
 
   <h1>Zephyr</h1>
 
