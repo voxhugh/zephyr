@@ -11,7 +11,7 @@ const { getJSON, getText } = require('./infrastructure/http-client.cjs')
 const { getFresh, setBounded, runInFlight } = require('./infrastructure/cache-manager.cjs')
 const { parseSearchHtml } = require('./parsers/search.parser.cjs')
 const { normalizeDetails } = require('./parsers/details.parser.cjs')
-const { parseReviews, parseUserTags, parseSsrStoreItems } = require('./parsers/store.parser.cjs')
+const { parseReviews, parseUserTags, parseSsrStoreItems, reviewMatchFromTooltip } = require('./parsers/store.parser.cjs')
 const { createSearchService } = require('./services/search.service.cjs')
 const { createDetailsService } = require('./services/details.service.cjs')
 const { createStoreMetaService } = require('./services/store-meta.service.cjs')
@@ -22,13 +22,15 @@ const { createCurrencyService } = require('./services/currency.service.cjs')
 const { CC_CURRENCY, ZERO_DECIMAL } = appConfig
 const { searchStore } = createSearchService({
   endpoints, cacheConfig, currencyByRegion: CC_CURRENCY, zeroDecimalCurrencies: ZERO_DECIMAL,
-  getJSON, getText, parseSearchHtml, getFresh, setBounded, runInFlight,
+  getJSON, getText,
+  parseSearchHtml: (html, currency, zeroDecimal) => parseSearchHtml(html, currency, zeroDecimal, reviewMatchFromTooltip),
+  getFresh, setBounded, runInFlight,
 })
 const { getAppDetails } = createDetailsService({
   endpoints, cacheConfig, detailFiltersConfig: appConfig.DETAIL_FILTERS,
   getJSON, normalizeDetails, getFresh, setBounded,
 })
-const { fetchStoreHtml, getStoreMeta } = createStoreMetaService({
+const { fetchStoreHtml, getStoreMeta, getStoreReviews, getUserTags } = createStoreMetaService({
   endpoints, appConfig, cacheConfig, networkConfig,
   getJSON, getText, parseReviews, parseUserTags, getFresh, setBounded,
 })
@@ -61,6 +63,6 @@ function cleanupCaches() {
 }
 
 module.exports = {
-  applyProxy, cleanupCaches, searchStore, getAppDetails, getStoreMeta,
+  applyProxy, cleanupCaches, searchStore, getAppDetails, getStoreMeta, getStoreReviews, getUserTags,
   fetchStoreHtml, parseUserTags, parseReviews, getExchangeRates, getWishlist, getDiscover,
 }

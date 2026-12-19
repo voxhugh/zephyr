@@ -9,8 +9,8 @@ function formattedToCents(text, currency, zeroDecimalCurrencies) {
   return zeroDecimalCurrencies.has(currency) ? Math.round(num) : Math.round(num * 100)
 }
 
-/** Parse localized Steam search results and prices. Review scores come from the detail metadata endpoint. */
-function parseSearchHtml(html, currency, zeroDecimalCurrencies) {
+/** Parse localized Steam search results and prices. Review data comes from each row's own tooltip. */
+function parseSearchHtml(html, currency, zeroDecimalCurrencies, parseTooltipReview) {
   const items = []
   if (!html) return items
   const anchors = html.split(/<a\s/).slice(1)
@@ -49,7 +49,16 @@ function parseSearchHtml(html, currency, zeroDecimalCurrencies) {
       linux: /platform_img linux/.test(row),
     }
 
-    items.push({ appid, name, price, image, percent: null, platforms })
+    let percent = null
+    if (parseTooltipReview) {
+      const tipM = row.match(/search_review_summary[^>]*data-tooltip-html="([^"]*)"/)
+      if (tipM) {
+        const review = parseTooltipReview(decodeEntities(tipM[1]))
+        if (review) percent = review.percent
+      }
+    }
+
+    items.push({ appid, name, price, image, percent, platforms })
   }
   return items
 }

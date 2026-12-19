@@ -28,16 +28,21 @@ export function useGameDetails(showMedia: boolean) {
     const preload = new Image()
     preload.src = urls.headerImage(appid)
 
-    const metaRequest = window.steamVault.getStoreMeta(appid)
-      .then((metaResult) => {
-        if (id !== requestId.current || !metaResult.ok || !metaResult.data) return
-        setReviews(metaResult.data.reviews)
-        setUserTags(metaResult.data.tags)
+    const reviewsRequest = window.steamVault.getStoreReviews(appid)
+      .then((res) => {
+        if (id !== requestId.current || !res.ok || !res.data) return
+        setReviews(res.data)
       })
       .catch(() => {})
       .finally(() => {
         if (id === requestId.current) setReviewsLoading(false)
       })
+
+    window.steamVault.getUserTags(appid)
+      .then((res) => {
+        if (id === requestId.current && res.ok && res.data) setUserTags(res.data)
+      })
+      .catch(() => {})
 
     try {
       const detailResult = await window.steamVault.getAppDetails(appid, showMedia)
@@ -52,7 +57,7 @@ export function useGameDetails(showMedia: boolean) {
       if (id === requestId.current) setDetailLoading(false)
     }
 
-    await metaRequest
+    await reviewsRequest
   }, [showMedia])
 
   const closeDetail = useCallback(() => {

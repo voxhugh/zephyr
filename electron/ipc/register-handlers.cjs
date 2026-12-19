@@ -97,6 +97,14 @@ function registerIpcHandlers({ ipcMain, shell, steam, getSettings, saveSettings,
     const settings = getSettings()
     return steam.getStoreMeta(requireAppId(appid), settings.cc, settings.lang)
   })
+  handle('get-store-reviews', (appid) => {
+    const settings = getSettings()
+    return steam.getStoreReviews(requireAppId(appid), settings.cc, settings.lang)
+  })
+  handle('get-user-tags', (appid) => {
+    const settings = getSettings()
+    return steam.getUserTags(requireAppId(appid), settings.cc, settings.lang)
+  })
   handle('get-exchange-rates', () => steam.getExchangeRates())
   handle('get-discover', (cc, lang) => {
     const settings = getSettings()
