@@ -18,6 +18,7 @@ const currentSettings = {
   proxy: 'system',
   customProxy: '',
   showMedia: false,
+  autoCheckUpdates: true,
   theme: 'geek',
 }
 
@@ -26,6 +27,11 @@ test('accepts a valid settings update', () => {
   assert.equal(next.steamId, '76561198000000000')
   assert.equal(next.showMedia, true)
   assert.equal(next.theme, 'geek')
+})
+
+test('validates automatic update preference', () => {
+  assert.equal(validateSettingsPatch({ autoCheckUpdates: false }, currentSettings).autoCheckUpdates, false)
+  assert.throws(() => validateSettingsPatch({ autoCheckUpdates: 'yes' }, currentSettings))
 })
 
 test('rejects unknown settings and malformed Steam IDs', () => {
@@ -133,6 +139,7 @@ test('normalizes persisted settings and preserves valid Steam IDs', () => {
     }))
     assert.equal(store.load().steamId, '76561198000000000')
     assert.equal(store.load().showMedia, true)
+    assert.equal(store.load().autoCheckUpdates, true)
 
     fs.writeFileSync(file, JSON.stringify({ steamId: 'not-valid', proxy: 'unknown' }))
     const normalized = store.load()

@@ -9,12 +9,15 @@ const { createSteamAccountDetector } = require('./steam/account-detector.cjs')
 const { getSteamInstallRoots } = require('./steam/install-paths.cjs')
 const { createMainWindow } = require('./window/main-window.cjs')
 const { registerIpcHandlers } = require('./ipc/register-handlers.cjs')
+const { autoUpdater } = require('electron-updater')
+const { createUpdateService } = require('./updater/update-service.cjs')
 
 app.setName('Zephyr')
 
 const settingsStore = createSettingsStore(app, cfg.LEGACY_USERDATA_DIR)
 let settings = settingsStore.load()
 let mainWindow = null
+const updateService = createUpdateService({ app, autoUpdater, getWindow: () => mainWindow, getSettings: () => settings })
 
 const detectSteamId = createSteamAccountDetector({
   fs,
@@ -50,6 +53,7 @@ app.whenReady().then(async () => {
   const cleanupTimer = setInterval(() => steam.cleanupCaches(), cfg.DISK_CLEANUP_INTERVAL)
   if (cleanupTimer.unref) cleanupTimer.unref()
   openMainWindow()
+  updateService.start()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) openMainWindow()
   })
@@ -71,4 +75,5 @@ registerIpcHandlers({
   },
   detectSteamId,
   applyProxySettings: (next) => applyProxySettings(next),
+  updateService,
 })
