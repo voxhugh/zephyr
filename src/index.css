@@ -441,7 +441,11 @@ input, select { outline: none; color: inherit; }
 .field:last-child { margin-bottom: 0; }
 .field > label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-dim); }
 .field input, .field select { height: 42px; padding: 0 14px; border-radius: 11px; font-size: 13px; background: rgba(255,255,255,0.65); border: 1px solid rgba(120,135,160,0.25); transition: all 0.2s; width: 100%; }
+.field input[type='checkbox'], .update-row input[type='checkbox'] { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; padding: 0; margin: 0; flex-shrink: 0; border-radius: 5px; background: rgba(255,255,255,0.75); border: 1px solid rgba(120,135,160,0.35); cursor: pointer; position: relative; transition: all 0.2s; }
+.field input[type='checkbox']:checked, .update-row input[type='checkbox']:checked { background: var(--accent); border-color: var(--accent); }
+.field input[type='checkbox']:checked::after, .update-row input[type='checkbox']:checked::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .field input:focus, .field select:focus { border-color: rgba(120,135,160,0.5); box-shadow: 0 0 0 3px rgba(120,135,160,0.1); }
+.field input[type='checkbox']:focus, .update-row input[type='checkbox']:focus { box-shadow: none; }
 .field input::placeholder { color: var(--text-faint); }
 .field select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235c6779' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; cursor: pointer; }
 .field select option { background: #f5f7fa; color: var(--text); }
@@ -459,7 +463,9 @@ input, select { outline: none; color: inherit; }
 .segment-control button { flex: 1; padding: 9px; border-radius: 8px; font-size: 12px; color: var(--text-dim); transition: all 0.2s; }
 .segment-control button.active { color: var(--text); background: rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 2px 8px rgba(40,50,70,0.1); }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.save-bar { display: flex; align-items: center; gap: 14px; }
+.update-row { display: flex; align-items: center; gap: 14px; padding: 4px 2px; }
+.update-row label { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--text-dim); cursor: pointer; }
+.save-bar { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
 .save-hint { font-size: 11px; color: var(--text-faint); }
 
 /* Splash screen */

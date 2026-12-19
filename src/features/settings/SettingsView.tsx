@@ -3,6 +3,7 @@ import {
   Settings2, UserRound, Globe2, Wifi, Check, Loader2,
 } from 'lucide-react'
 import type { Settings, DetectedAccount } from '../../types'
+import { useUpdate } from './hooks/useUpdate'
 
 interface Props {
   settings: Settings
@@ -17,8 +18,7 @@ export function SettingsView({ settings, onSave, embedded = false }: Props) {
   const [saveError, setSaveError] = useState('')
   const [detected, setDetected] = useState<DetectedAccount[]>([])
   const [detecting, setDetecting] = useState(false)
-  const [updateStatus, setUpdateStatus] = useState<{ state: string; message: string; version?: string; percent?: number }>({ state: 'idle', message: '尚未检查更新' })
-  const [updateBusy, setUpdateBusy] = useState(false)
+  const { status: updateStatus, busy: updateBusy, locked: updateLocked, check: checkUpdates, download: downloadUpdate } = useUpdate()
 
   useEffect(() => { setForm(settings) }, [settings])
 
@@ -37,33 +37,6 @@ export function SettingsView({ settings, onSave, embedded = false }: Props) {
       })
     return () => { active = false }
   }, [])
-
-  useEffect(() => {
-    let active = true
-    window.steamVault.getUpdateStatus().then(res => { if (active && res.ok && res.data) setUpdateStatus(res.data) })
-    const unsubscribe = window.steamVault.onUpdateStatus(status => { if (active) setUpdateStatus(status) })
-    return () => { active = false; unsubscribe() }
-  }, [])
-
-  const checkUpdates = async () => {
-    if (updateBusy) return
-    setUpdateBusy(true)
-    try {
-      const res = await window.steamVault.checkForUpdates()
-      if (!res.ok) setUpdateStatus({ state: 'error', message: res.error || '检查更新失败' })
-      else if (res.data) setUpdateStatus(res.data)
-    } finally { setUpdateBusy(false) }
-  }
-
-  const downloadUpdate = async () => {
-    if (updateBusy) return
-    setUpdateBusy(true)
-    try {
-      const res = await window.steamVault.downloadUpdate()
-      if (!res.ok) setUpdateStatus({ state: 'error', message: res.error || '下载更新失败' })
-      else if (res.data) setUpdateStatus(res.data)
-    } finally { setUpdateBusy(false) }
-  }
 
   const update = <K extends keyof Settings>(key: K, value: Settings[K]) => {
     setForm((f) => ({ ...f, [key]: value }))
@@ -192,21 +165,11 @@ export function SettingsView({ settings, onSave, embedded = false }: Props) {
           </div>
         </section>
 
-        <section className="settings-section glass">
-          <div className="section-head"><Settings2 size={18} /><div><h2>软件更新</h2><p>检查并安装 Zephyr 新版本</p></div></div>
-          <div className="field">
-            <label><input type="checkbox" checked={form.autoCheckUpdates} onChange={(e) => update('autoCheckUpdates', e.target.checked)} /> 自动检查更新</label>
-            <div className="field-hint">开启后，启动时及每 6 小时检查一次；不会自动下载，发现新版本后可手动下载并安装。</div>
-          </div>
-          <div className="field">
-            <div className="field-hint">{updateStatus.message}{typeof updateStatus.percent === 'number' ? `（${updateStatus.percent}%）` : ''}</div>
-            {updateStatus.state === 'downloading' && <progress max="100" value={updateStatus.percent || 0} />}
-            <div className="input-row">
-              <button className="inline-btn" onClick={checkUpdates} disabled={updateBusy || ['checking', 'downloading', 'installing'].includes(updateStatus.state)}>{updateBusy || updateStatus.state === 'checking' ? '正在处理…' : '检查更新'}</button>
-              {updateStatus.state === 'available' && <button className="primary-btn" onClick={downloadUpdate} disabled={updateBusy}>下载并安装</button>}
-            </div>
-          </div>
-        </section>
+        <div className="update-row">
+          <label><input type="checkbox" checked={form.autoCheckUpdates} onChange={(e) => update('autoCheckUpdates', e.target.checked)} /> 自动更新</label>
+          <button className="inline-btn" onClick={checkUpdates} disabled={updateLocked}>{updateBusy || updateStatus.state === 'checking' ? '检查中…' : '检查更新'}</button>
+          {updateStatus.state === 'available' && <button className="primary-btn" onClick={downloadUpdate} disabled={updateBusy}>下载并安装</button>}
+        </div>
 
         <div className="save-bar">
           <button className="primary-btn" onClick={save} disabled={saving}>
