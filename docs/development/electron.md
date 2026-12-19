@@ -26,6 +26,14 @@ electron/steam-api.cjs 负责创建配置、基础设施、解析器和 service 
 - 对相同资源的并发请求合并、并发上限和失败隔离等行为必须明确并测试。
 - Service 不应返回 Electron Response、Request 等底层对象。
 
+## 本地 Steam 账户检测
+
+- 安装位置优先从 Windows Steam 注册表项读取，并补充环境变量候选路径；不得依赖固定盘符或单一默认安装目录。
+- 从每个有效安装目录读取 userdata 与 config/loginusers.vdf。
+- 使用 SteamID64 作为去重键，合并 userdata 与登录用户文件中的账号名称和来源信息。
+- 对检测结果排序时优先当前 mostrecent 账号；检测扫描在应用生命周期内可缓存。
+- 路径发现和账号解析应保持可注入、可测试，不要把注册表读取散落到 UI 或 IPC handler。
+
 ## Settings 持久化
 
 electron/settings/settings-store.cjs 负责默认设置、读取、归一化、迁移和写入。

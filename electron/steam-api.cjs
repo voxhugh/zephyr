@@ -19,76 +19,32 @@ const { createWishlistService } = require('./services/wishlist.service.cjs')
 const { createDiscoverService } = require('./services/discover.service.cjs')
 const { createCurrencyService } = require('./services/currency.service.cjs')
 
-
-/** Region-to-currency mappings and zero-decimal currencies. */
 const { CC_CURRENCY, ZERO_DECIMAL } = appConfig
 const { searchStore } = createSearchService({
-  endpoints,
-  cacheConfig,
-  currencyByRegion: CC_CURRENCY,
-  zeroDecimalCurrencies: ZERO_DECIMAL,
-  getJSON,
-  getText,
-  parseSearchHtml,
-  getFresh,
-  setBounded,
-  runInFlight,
+  endpoints, cacheConfig, currencyByRegion: CC_CURRENCY, zeroDecimalCurrencies: ZERO_DECIMAL,
+  getJSON, getText, parseSearchHtml, getFresh, setBounded, runInFlight,
 })
 const { getAppDetails } = createDetailsService({
-  endpoints,
-  cacheConfig,
-  detailFiltersConfig: appConfig.DETAIL_FILTERS,
-  getJSON,
-  normalizeDetails,
-  getFresh,
-  setBounded,
+  endpoints, cacheConfig, detailFiltersConfig: appConfig.DETAIL_FILTERS,
+  getJSON, normalizeDetails, getFresh, setBounded,
 })
 const { fetchStoreHtml, getStoreMeta } = createStoreMetaService({
-  endpoints,
-  appConfig,
-  cacheConfig,
-  getJSON,
-  getText,
-  parseReviews,
-  parseUserTags,
-  getFresh,
-  setBounded,
+  endpoints, appConfig, cacheConfig, networkConfig,
+  getJSON, getText, parseReviews, parseUserTags, getFresh, setBounded,
 })
 const { getWishlist } = createWishlistService({
-  endpoints,
-  cacheConfig,
-  networkConfig,
-  getJSON,
-  getText,
-  parseSsrStoreItems,
-  currencyByRegion: CC_CURRENCY,
-  getFresh,
-  setBounded,
-  runInFlight,
+  endpoints, cacheConfig, networkConfig, getJSON, getText, parseSsrStoreItems,
+  currencyByRegion: CC_CURRENCY, getFresh, setBounded, runInFlight,
 })
 const { getDiscover } = createDiscoverService({
-  endpoints,
-  cacheConfig,
-  getJSON,
-  parseSearchHtml,
-  zeroDecimalCurrencies: ZERO_DECIMAL,
-  getFresh,
-  setBounded,
-  runInFlight,
+  endpoints, cacheConfig, getJSON, parseSearchHtml,
+  zeroDecimalCurrencies: ZERO_DECIMAL, getFresh, setBounded, runInFlight,
 })
 const { getExchangeRates } = createCurrencyService({
-  endpoints,
-  cacheConfig,
-  fallbackRates: appConfig.FALLBACK_RATES,
-  getJSON,
-  getFresh,
-  setBounded,
-  runInFlight,
+  endpoints, cacheConfig, fallbackRates: appConfig.FALLBACK_RATES,
+  getJSON, getFresh, setBounded, runInFlight,
 })
 
-
-
-/** Remove legacy cache files older than the configured retention period. */
 function cleanupCaches() {
   const maxAge = cacheConfig.CACHE_TTL.staleCleanup
   const now = Date.now()
@@ -96,24 +52,15 @@ function cleanupCaches() {
     const dir = app.getPath('userData')
     for (const name of appConfig.LEGACY_CACHE_FILES) {
       try {
-        const f = path.join(dir, name)
-        if (!fs.existsSync(f)) continue
-        if (now - fs.statSync(f).mtimeMs > maxAge) fs.unlinkSync(f)
-      } catch (e) {}
+        const file = path.join(dir, name)
+        if (!fs.existsSync(file)) continue
+        if (now - fs.statSync(file).mtimeMs > maxAge) fs.unlinkSync(file)
+      } catch {}
     }
-  } catch (e) {}
+  } catch {}
 }
 
 module.exports = {
-  applyProxy,
-  cleanupCaches,
-  searchStore,
-  getAppDetails,
-  getStoreMeta,
-  fetchStoreHtml,
-  parseUserTags,
-  parseReviews,
-  getExchangeRates,
-  getWishlist,
-  getDiscover,
+  applyProxy, cleanupCaches, searchStore, getAppDetails, getStoreMeta,
+  fetchStoreHtml, parseUserTags, parseReviews, getExchangeRates, getWishlist, getDiscover,
 }

@@ -11,6 +11,10 @@ Electron 测试位于 electron/test/：
 - ipc.test.cjs：IPC 参数校验、设置更新和安全边界。
 - cache-manager.test.cjs：缓存 TTL、容量淘汰、in-flight 合并和失败清理。
 - service-concurrency.test.cjs：HTTP 重试策略、限流处理、批量并发限制和请求合并。
+- account-detector.test.cjs：Steam 安装路径发现、账号去重和登录账号信息合并。
+- search-parser.test.cjs：搜索结果解析及评价百分比来源约束。
+- wishlist.test.cjs：愿望单详情补全失败时保留 app ID。
+- store-meta.test.cjs：评价元数据失败后的短 TTL 重试。
 
 当前测试命令：
 

@@ -10,6 +10,7 @@ interface Props {
   appid: number
   detail: AppDetails | null
   reviews: Reviews | null
+  reviewsLoading: boolean
   userTags: string[]
   loading: boolean
   showMedia: boolean
@@ -20,14 +21,13 @@ interface Props {
   onClose: () => void
 }
 
-export function GameDetail({ appid, detail, reviews, userTags, loading, showMedia, targetCurrency, rates, inWishlist, onToggleWishlist, onClose }: Props) {
+export function GameDetail({ appid, detail, reviews, reviewsLoading, userTags, loading, showMedia, targetCurrency, rates, inWishlist, onToggleWishlist, onClose }: Props) {
   const converted = convertPrice(detail?.price ?? null, targetCurrency, rates)
   const [heroLoaded, setHeroLoaded] = useState(false)
   useEffect(() => { setHeroLoaded(false) }, [detail?.headerImage])
 
   const openStore = () => window.steamVault.openExternal(urls.storePage(appid))
-
-  const review = loading && !reviews
+  const review = reviewsLoading && !reviews
     ? { label: '读取评价中', tone: 'unknown' as const }
     : reviewTier(reviews?.percent ?? null, reviews?.reviewScoreDesc)
 
@@ -70,6 +70,7 @@ export function GameDetail({ appid, detail, reviews, userTags, loading, showMedi
                   {reviews && reviews.totalReviews > 0 && (
                     <span className="reviews-count">{reviews.totalReviews.toLocaleString()} 篇评价</span>
                   )}
+                  {reviewsLoading && <span className="detail-inline-loading"><Loader2 size={12} className="spin" /> 正在读取评价…</span>}
                   {loading && <span className="detail-inline-loading"><Loader2 size={12} className="spin" /> 载入详情…</span>}
                 </div>
               </div>
@@ -114,7 +115,6 @@ export function GameDetail({ appid, detail, reviews, userTags, loading, showMedi
         {!loading && !detail && (
           <div className="detail-loading"><p>无法载入游戏信息，请检查网络后重试</p></div>
         )}
-
       </div>
     </div>
   )

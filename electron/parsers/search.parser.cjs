@@ -9,11 +9,10 @@ function formattedToCents(text, currency, zeroDecimalCurrencies) {
   return zeroDecimalCurrencies.has(currency) ? Math.round(num) : Math.round(num * 100)
 }
 
-/** Parse localized Steam search results, including prices, discounts, and review scores. */
+/** Parse localized Steam search results and prices. Review scores come from the detail metadata endpoint. */
 function parseSearchHtml(html, currency, zeroDecimalCurrencies) {
   const items = []
   if (!html) return items
-  // Split on anchor tags and preserve their full attributes.
   const anchors = html.split(/<a\s/).slice(1)
   for (const row of anchors) {
     if (!/class="search_result_row/.test(row)) continue
@@ -28,12 +27,10 @@ function parseSearchHtml(html, currency, zeroDecimalCurrencies) {
     const imgM = row.match(/<div class="search_capsule">\s*<img[^>]*src="([^"]+)"/)
     const image = imgM ? imgM[1].replace(/&amp;/g, '&') : ''
 
-    // Read the discount percentage unless the block has no_discount.
     const dbM = row.match(/<div class="discount_block[^"]*"[^>]*data-discount="(\d+)"/)
     const discount = dbM ? parseInt(dbM[1], 10) || 0 : 0
     const origM = row.match(/class="discount_original_price">([^<]+)</)
     const finalM = row.match(/class="discount_final_price">([^<]+)</)
-    // The final price is also present when no discount applies.
     const finalTxt = finalM ? finalM[1].trim() : ''
     const origTxt = origM ? origM[1].trim() : ''
     let initial = 0, final = 0
@@ -46,21 +43,13 @@ function parseSearchHtml(html, currency, zeroDecimalCurrencies) {
       ? { currency, initial, final, discount, initialFormatted: origTxt, finalFormatted: finalTxt }
       : null
 
-    // Platforms.
     const platforms = {
       windows: /platform_img win/.test(row),
       mac: /platform_img mac/.test(row),
       linux: /platform_img linux/.test(row),
     }
-    // Extract the review percentage from the tooltip.
-    let percent = null
-    const tipM = row.match(/data-tooltip-html="([^"]*)"/)
-    if (tipM) {
-      const pct = decodeEntities(tipM[1]).match(/(\d+)%/)
-      if (pct) percent = parseInt(pct[1], 10)
-    }
 
-    items.push({ appid, name, price, image, percent, platforms })
+    items.push({ appid, name, price, image, percent: null, platforms })
   }
   return items
 }
@@ -72,6 +61,5 @@ function decodeEntities(s) {
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(parseInt(n, 10)))
 }
-
 
 module.exports = { formattedToCents, parseSearchHtml, decodeEntities }

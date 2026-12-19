@@ -1,10 +1,12 @@
 const { app, BrowserWindow, ipcMain, shell, Menu } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
+const { execFileSync } = require('node:child_process')
 const steam = require('./steam-api.cjs')
 const cfg = require('./config.cjs')
 const { createSettingsStore } = require('./settings/settings-store.cjs')
 const { createSteamAccountDetector } = require('./steam/account-detector.cjs')
+const { getSteamInstallRoots } = require('./steam/install-paths.cjs')
 const { createMainWindow } = require('./window/main-window.cjs')
 const { registerIpcHandlers } = require('./ipc/register-handlers.cjs')
 
@@ -16,7 +18,7 @@ let mainWindow = null
 
 const detectSteamId = createSteamAccountDetector({
   fs,
-  roots: cfg.STEAM_INSTALL_ROOTS,
+  roots: () => getSteamInstallRoots({ env: process.env, execFileSync }),
   steamId64Base: cfg.STEAM_ID64_BASE,
 })
 
