@@ -13,4 +13,12 @@ contextBridge.exposeInMainWorld('steamVault', {
   getDiscover: (cc, lang) => call('get-discover', cc, lang),
   openExternal: (url) => call('open-external', url),
   getWishlist: (force) => call('get-wishlist', force),
+  getUpdateStatus: () => call('get-update-status'),
+  checkForUpdates: () => call('check-for-updates'),
+  downloadUpdate: () => call('download-update'),
+  onUpdateStatus: (callback) => {
+    const listener = (_event, status) => callback(status)
+    ipcRenderer.on('update-status', listener)
+    return () => ipcRenderer.removeListener('update-status', listener)
+  },
 })

@@ -1,6 +1,6 @@
 const ALLOWED_LANGUAGES = new Set(['schinese', 'english', 'tchinese', 'japanese'])
 const ALLOWED_CURRENCIES = new Set(['AUTO', 'CNY', 'HKD', 'USD', 'TWD', 'JPY', 'GBP', 'EUR', 'KRW'])
-const ALLOWED_SETTINGS = new Set(['steamId', 'cc', 'lang', 'targetCurrency', 'proxy', 'customProxy', 'showMedia', 'theme'])
+const ALLOWED_SETTINGS = new Set(['steamId', 'cc', 'lang', 'targetCurrency', 'proxy', 'customProxy', 'showMedia', 'autoCheckUpdates', 'theme'])
 
 function requireAppId(value) {
   const appid = Number(value)
@@ -38,6 +38,10 @@ function validateSettingsPatch(patch, current) {
     if (!['http:', 'https:', 'socks5:'].includes(proxy.protocol) || !proxy.hostname) throw new Error('Unsupported proxy protocol')
   }
   if (typeof next.showMedia !== 'boolean') throw new Error('Invalid media setting')
+  if (typeof next.autoCheckUpdates !== 'boolean') {
+    if (typeof patch.autoCheckUpdates !== 'undefined') throw new Error('Invalid automatic update setting')
+    next.autoCheckUpdates = true
+  }
   next.theme = 'geek'
   return next
 }
@@ -52,7 +56,7 @@ function validateExternalUrl(value) {
   return url.toString()
 }
 
-function registerIpcHandlers({ ipcMain, shell, steam, getSettings, saveSettings, detectSteamId, applyProxySettings }) {
+function registerIpcHandlers({ ipcMain, shell, steam, getSettings, saveSettings, detectSteamId, applyProxySettings, updateService }) {
   function handle(name, fn) {
     ipcMain.handle(name, async (_event, ...args) => {
       try {
@@ -72,8 +76,12 @@ function registerIpcHandlers({ ipcMain, shell, steam, getSettings, saveSettings,
       try { await applyProxySettings(previous) } catch {}
       throw new Error('Failed to save settings')
     }
+    updateService?.setEnabled(next.autoCheckUpdates)
     return next
   })
+  handle('get-update-status', () => updateService?.getStatus() || { state: 'unsupported', message: '更新服务不可用' })
+  handle('check-for-updates', () => updateService?.checkForUpdates() || { state: 'unsupported', message: '更新服务不可用' })
+  handle('download-update', () => updateService?.downloadAndInstall() || { state: 'unsupported', message: '更新服务不可用' })
   handle('detect-steam-id', () => detectSteamId())
   handle('search-store', (term, cc, lang) => {
     if (typeof term !== 'string' || term.length > 200) throw new Error('Search term must be 200 characters or fewer')

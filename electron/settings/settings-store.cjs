@@ -9,6 +9,7 @@ const DEFAULT_SETTINGS = {
   proxy: 'system',
   customProxy: '',
   showMedia: false,
+  autoCheckUpdates: true,
   theme: 'geek',
 }
 
@@ -51,6 +52,7 @@ function createSettingsStore(app, legacyUserDataDir) {
       }
       if (next.proxy !== 'custom') next.customProxy = ''
       if (typeof next.showMedia !== 'boolean') next.showMedia = DEFAULT_SETTINGS.showMedia
+      if (typeof next.autoCheckUpdates !== 'boolean') next.autoCheckUpdates = DEFAULT_SETTINGS.autoCheckUpdates
       delete next.apiKey
       next.theme = 'geek'
       return next

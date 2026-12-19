@@ -33,5 +33,5 @@ export const FALLBACK_DISCOVER: DiscoverItem[] = [
 export const DEFAULT_SETTINGS: Settings = {
   steamId: '', cc: 'CN', lang: 'schinese', targetCurrency: 'AUTO',
   proxy: 'system', customProxy: '',
-  showMedia: false, theme: 'geek',
+  showMedia: false, autoCheckUpdates: true, theme: 'geek',
 }
