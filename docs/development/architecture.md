@@ -1,82 +1,65 @@
 # 架构与模块职责
 
-## 系统概览
+## 系统边界
 
-Zephyr 使用 React、TypeScript、Vite 和 Electron。Renderer 负责界面与交互；Electron 主进程负责系统能力、设置持久化、网络访问和 Steam 业务。两者通过 preload 暴露的受限 API 通信。
+Zephyr 由界面层、桌面应用平台层、业务层、基础设施层和外部服务组成。界面层负责呈现与交互；平台层提供操作系统和 Electron 能力；业务层组织产品用例；基础设施层封装网络、缓存和持久化等通用技术能力。
 
-    Renderer (React)
-       App / feature views / hooks / shared UI
-                    |
-             window.steamVault
-                    |
-                preload
-                    |
-             IPC handlers
-                    |
-          IPC validation / orchestration
-                    |
-          steam-api.cjs composition root
-                    |
-       services -> parsers / infrastructure / config
-                    |
-             Steam / CDN / exchange API
+层与层之间通过明确、稳定的数据契约通信。上层可以调用下层定义的能力；下层不得反向依赖上层的具体实现。
 
-## 当前目录职责
+## 职责划分
 
-### Renderer：src/
+### 界面层
 
-- App.tsx：应用级状态、顶层视图和设置弹层组合，不承载具体商店业务。
-- features/store/：商店搜索、发现内容、游戏卡片和愿望单。
-- features/store/hooks/：搜索、详情、愿望单等状态与副作用。
-- features/store/components/：商店功能内部组件。
-- features/store/utils/：纯数据处理和展示辅助逻辑。
-- features/game-detail/：游戏详情功能及内部组件。
-- features/settings/：设置界面与设置交互。
-- shared/components/：跨功能复用的通用 UI。
-- lib/：前端共享配置、格式化等工具。
-- types.ts：Renderer 共享类型和桥接类型。
+- 负责页面组合、交互、展示状态和用户反馈。
+- 通过受控的应用桥接接口调用桌面能力。
+- 不负责外部网络请求、文件系统访问或平台权限决策。
+- 功能内部的组件、状态和辅助逻辑应围绕同一业务能力组织；真正跨功能复用的能力才进入共享层。
 
-### Electron：electron/
+### 应用平台层
 
-- main.cjs：应用启动、生命周期、窗口、设置存储和 IPC 注册的组合入口。
-- preload.cjs：通过 contextBridge 暴露最小化 Renderer API。
-- ipc/register-handlers.cjs：IPC 参数校验、调用编排和统一结果封装。
-- steam-api.cjs：组装 Steam 配置、基础设施、解析器和业务服务。
-- config/：应用、缓存、网络和外部资源 URL 配置。
-- infrastructure/：HTTP、代理和缓存等技术基础设施。
-- parsers/：外部响应到内部数据模型的转换。
-- services/：搜索、详情、商店元数据、愿望单、发现和汇率等业务用例。
-- settings/：设置默认值、读取归一化、迁移和持久化。
-- steam/：本地 Steam 账户检测。
-- window/：主窗口创建。
-- test/：主进程模块自动化测试。
+- 负责应用生命周期、窗口、系统集成、持久化入口和跨进程通信。
+- 为界面层提供最小化、显式声明的能力接口。
+- 负责在信任边界验证输入，并将底层异常转换为稳定结果。
+- 入口模块负责装配依赖和协调生命周期，不承载复杂业务规则。
 
-### shared/
+### 业务层
 
-shared/steam-resources.json 是 Store/CDN origin 与资源路径的共同来源。Renderer 与 Electron 需要使用同一资源定义时，应扩展该文件及其消费方式，避免复制 URL 常量。
+- 按业务用例组织服务，负责业务规则、数据组合和流程编排。
+- 使用稳定的内部数据模型，不让外部响应格式泄漏到界面层。
+- 不直接依赖具体 UI、窗口或 Renderer 状态。
+- 对并发、缓存、降级和失败语义作出明确决策。
+
+### 基础设施层
+
+- 提供网络传输、代理、缓存、文件访问等可复用技术能力。
+- 不包含具体页面行为或产品业务判断。
+- 对超时、重试、资源释放和错误语义提供一致约定。
+
+### 解析与配置
+
+- 解析器负责把外部格式转换为内部模型，优先保持纯函数和可测试性。
+- 配置集中管理外部资源定位、策略参数和环境差异，避免在业务代码中散落硬编码。
+- 共享数据定义应有单一可信来源，避免跨进程或跨层复制维护。
 
 ## 依赖方向
 
-- UI 组件依赖 props、类型和功能 Hook；通用组件不得反向依赖具体页面。
-- Feature 可以依赖 src/lib 和 src/shared；共享层不得依赖某个 feature。
-- Electron services 可以依赖 parsers、infrastructure 和 config。
-- Parser 应保持纯函数，不调用 Electron、网络或文件系统。
-- Infrastructure 不包含具体页面或功能的业务决策。
-- IPC 层调用组合入口暴露的用例，不直接拼装底层 HTTP 请求。
-- Composition root 负责组装依赖，不成为业务逻辑容器。
+- 界面依赖应用桥接契约和内部数据类型，不依赖主进程实现细节。
+- 业务层依赖解析器、配置和基础设施提供的抽象。
+- 解析器不调用网络、文件系统、Electron 或 UI。
+- 基础设施不依赖具体业务模块。
+- 组合入口负责依赖装配，不成为业务逻辑容器。
+- 禁止循环依赖；跨层需要新能力时，优先通过显式接口或参数注入。
 
-禁止循环依赖。跨层需要新能力时，优先通过显式参数注入，而不是让低层反向 import 高层。
+## 新能力的放置方法
 
-## 新功能放置
+设计新能力时，先识别它属于展示、平台集成、业务规则、数据转换还是通用技术能力，再放入相应职责层。不要按“离当前调用点最近”决定代码位置。
 
-1. 界面和交互放入对应 src/features/<feature>/。
-2. 单一功能的状态和副作用放入该 feature 的 Hook。
-3. 纯数据转换放入 feature utils 或 Electron parser，按数据归属决定。
-4. Steam 业务用例放入 electron/services/。
-5. 通用网络、缓存或代理能力放入 electron/infrastructure/。
-6. URL、超时、缓存时长和白名单等静态策略放入对应 config。
-7. 新增 Renderer/主进程能力时，同步设计 IPC handler、preload API、Renderer 类型和测试。
+如果一项能力横跨多个层，应拆分为清晰的协作步骤，并通过稳定契约连接。不要让单个模块同时负责资源 URL、HTTP 请求、响应解析、业务决策和 UI 展示。
 
-## 组合入口边界
+## 抽象与复用
 
-main.cjs 和 steam-api.cjs 可以创建对象、注入依赖、注册处理器并暴露稳定接口；不得吸收复杂业务规则、解析细节或底层网络实现。
+- 先解决当前明确需求，再从重复且稳定的模式中提取抽象。
+- 不因假设中的未来需求提前引入复杂框架。
+- 共享模块应具有清晰语义和真实的多个使用场景。
+- 避免只有转发作用的包装层，也避免把无关能力合并成万能工具。
+- 文件按职责拆分，不按行数机械拆分。

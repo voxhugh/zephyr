@@ -6,9 +6,7 @@
   <p><strong>发现下一款游戏，从这里开始。</strong></p>
   <p>轻量、简洁的 Steam 商店搜索工具，让发现下一款游戏更简单。</p>
 
-  <p>
-    <a href="README.en.md">English</a> · 简体中文
-  </p>
+  <p><a href="README.en.md">English</a> · 简体中文</p>
 
   <p>
     <a href="https://github.com/voxhugh/zephyr/releases/latest"><img src="https://img.shields.io/github/v/release/voxhugh/zephyr?style=flat-square" alt="Release" /></a>
@@ -76,14 +74,9 @@ npm run electron:dev
 npm run dist
 ```
 
-## 开发规范与维护手册
+## 开发文档
 
-<div align="center">
-  <strong>开发者与代码 Agent 必读</strong>
-  <p>在新增功能、修复问题或修改现有代码之前，请先阅读并遵守 <a href="docs/development/README.md">Zephyr 开发与维护手册</a>。</p>
-  <p>手册定义了项目架构、模块职责、编码规范、IPC 安全边界、网络与缓存策略、测试要求以及 Git / CI / 发布规约。请勿绕过既有分层或自行引入不一致的实现。</p>
-</div>
-
+项目架构、开发规范与维护流程请参阅 [开发与维护手册](docs/development/README.md)。
 
 ## 参与贡献
 
