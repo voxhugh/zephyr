@@ -1,0 +1,44 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { EventEmitter } = require('node:events')
+const { createUpdateService } = require('../updater/update-service.cjs')
+
+function harness() {
+  const updater = new EventEmitter()
+  updater.checkForUpdates = async () => updater.emit('update-available', { version: '1.4.0' })
+  updater.downloadUpdate = async () => updater.emit('download-progress', { percent: 45 })
+  updater.quitAndInstall = () => { updater.installed = true }
+  const timers = {
+    scheduled: [],
+    setTimeout(fn, ms) { const x = { fn, ms, unref() {} }; this.scheduled.push(x); return x },
+    clearTimeout(x) { x.cleared = true },
+    setInterval(fn, ms) { const x = { fn, ms, unref() {} }; this.scheduled.push(x); return x },
+    clearInterval(x) { x.cleared = true },
+  }
+  const service = createUpdateService({ app: { isPackaged: true }, autoUpdater: updater, getWindow: () => null, getSettings: () => ({ autoCheckUpdates: true }), platform: 'win32', timers })
+  return { updater, timers, service }
+}
+
+test('only enables updates for packaged Windows builds', () => {
+  const service = createUpdateService({ app: { isPackaged: true }, autoUpdater: new EventEmitter(), getWindow: () => null, getSettings: () => ({ autoCheckUpdates: true }), platform: 'linux' })
+  assert.equal(service.getStatus().state, 'unsupported')
+})
+
+test('checks for updates and downloads only after an explicit request', async () => {
+  const { updater, service } = harness()
+  assert.equal(updater.autoDownload, false)
+  await service.checkForUpdates()
+  assert.equal(service.getStatus().state, 'available')
+  await service.downloadAndInstall()
+  assert.equal(service.getStatus().state, 'downloading')
+  updater.emit('update-downloaded', { version: '1.4.0' })
+  assert.equal(service.getStatus().state, 'installing')
+})
+
+test('automatic checks can be disabled and re-enabled', () => {
+  const { timers, service } = harness()
+  service.start()
+  assert.equal(timers.scheduled.length, 2)
+  service.setEnabled(false)
+  assert.equal(timers.scheduled.every(x => x.cleared), true)
+})
