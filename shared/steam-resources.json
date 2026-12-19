@@ -1,0 +1,5 @@
+{
+  "steamStoreOrigin": "https://store.steampowered.com",
+  "steamCdnOrigin": "https://shared.fastly.steamstatic.com",
+  "steamCapsulePath": "/store_item_assets/steam/apps"
+}

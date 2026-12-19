@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Heart, Search, Settings2, X } from 'lucide-react'
-import { ZephyrIcon } from './components/ZephyrIcon'
+import { ZephyrIcon } from './shared/components/ZephyrIcon'
 import type { Settings } from './types'
-import { StoreView } from './components/StoreView'
-import { SettingsView } from './components/SettingsView'
+import { StoreView } from './features/store/StoreView'
+import { SettingsView } from './features/settings/SettingsView'
 import { DEFAULT_SETTINGS } from './lib/config'
 
 type View = 'search' | 'wishlist'
@@ -28,7 +28,11 @@ export default function App() {
 
   const saveSettings = useCallback(async (patch: Partial<Settings>) => {
     const res = await window.steamVault.saveSettings(patch)
-    if (res.ok && res.data) setSettings(res.data)
+    if (res.ok && res.data) {
+      setSettings(res.data)
+      return
+    }
+    throw new Error(res.error || '保存设置失败')
   }, [])
 
   useEffect(() => {

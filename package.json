@@ -44,6 +44,7 @@
     "files": [
       "dist/**/*",
       "electron/**/*",
+      "shared/**/*",
       "package.json",
       "LICENSE",
       "!node_modules/**/*"
@@ -67,7 +68,10 @@
       "createStartMenuShortcut": true,
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
-      "installerHeaderIcon": "build/icon.ico"
-    }
+      "installerHeaderIcon": "build/icon.ico",
+      "shortcutName": "Zephyr",
+      "uninstallDisplayName": "Zephyr"
+    },
+    "executableName": "Zephyr"
   }
 }

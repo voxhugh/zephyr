@@ -45,12 +45,9 @@ export interface Movie {
 export interface AppDetails {
   appid: number
   name: string
-  type: string
   headerImage: string
-  capsuleImage: string
   shortDescription: string
   developers: string[]
-  publishers: string[]
   releaseDate: string
   price: {
     currency: string
@@ -60,15 +57,12 @@ export interface AppDetails {
     initialFormatted: string
     finalFormatted: string
   } | null
-  categories: string[]
   genres: string[]
   screenshots: string[]
   movies: Movie[]
   achievementsTotal: number
-  achievementsHighlighted: { name: string; description: string; icon: string }[]
   metascore: number | null
   platforms: Record<string, boolean>
-  contentDescriptors: string[]
 }
 
 export interface DetectedAccount {
@@ -90,12 +84,10 @@ export interface SteamVaultBridge {
   detectSteamId(): Promise<IpcResult<DetectedAccount[]>>
   searchStore(term: string, cc?: string, lang?: string): Promise<IpcResult<{ total: number; items: SearchItem[] }>>
   getAppDetails(appid: number, includeMedia?: boolean): Promise<IpcResult<AppDetails>>
-  getReviews(appid: number): Promise<IpcResult<Reviews | null>>
   getStoreMeta(appid: number): Promise<IpcResult<{ reviews: Reviews | null; tags: string[] }>>
   getExchangeRates(): Promise<IpcResult<Record<string, number>>>
   getDiscover(cc?: string, lang?: string): Promise<IpcResult<DiscoverItem[]>>
   openExternal(url: string): Promise<IpcResult<void>>
-  openPath(p: string): Promise<IpcResult<void>>
   getWishlist(force?: boolean): Promise<IpcResult<WishlistItem[]>>
 }
 
