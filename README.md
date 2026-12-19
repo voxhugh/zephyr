@@ -76,6 +76,15 @@ npm run electron:dev
 npm run dist
 ```
 
+## 开发规范与维护手册
+
+<div align="center">
+  <strong>开发者与代码 Agent 必读</strong>
+  <p>在新增功能、修复问题或修改现有代码之前，请先阅读并遵守 <a href="docs/development/README.md">Zephyr 开发与维护手册</a>。</p>
+  <p>手册定义了项目架构、模块职责、编码规范、IPC 安全边界、网络与缓存策略、测试要求以及 Git / CI / 发布规约。请勿绕过既有分层或自行引入不一致的实现。</p>
+</div>
+
+
 ## 参与贡献
 
 欢迎提交 [Issue](https://github.com/voxhugh/zephyr/issues) 反馈问题，或通过 [Pull Request](https://github.com/voxhugh/zephyr/pulls) 参与改进。
