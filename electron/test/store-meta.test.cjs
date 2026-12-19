@@ -15,16 +15,35 @@ function makeService({ getJSON, getText, parseReviews = () => null, parseUserTag
 
 const html = `<html>${'x'.repeat(9000)}</html>`
 
-test('reviews use the fast API without touching the store page when it succeeds', async () => {
+test('reviews prefer the API result when it succeeds', async () => {
   let htmlCalls = 0
   const service = makeService({
     getJSON: async () => ({ query_summary: { total_positive: 90, total_negative: 10, review_score_desc: '特别好评' } }),
     getText: async () => { htmlCalls++; return html },
+    parseReviews: () => ({ percent: 42, totalReviews: 999 }),
   })
   const reviews = await service.getStoreReviews(123, 'CN', 'schinese')
   assert.equal(reviews.percent, 90)
   assert.equal(reviews.totalReviews, 100)
-  assert.equal(htmlCalls, 0)
+  // Both channels start together so a dead API never blocks the HTML path.
+  assert.equal(htmlCalls, 1)
+})
+
+test('precise review counts are cached and reused', async () => {
+  let apiCalls = 0
+  const service = makeService({
+    getJSON: async () => {
+      apiCalls++
+      return { query_summary: { total_positive: 205855, total_negative: 51364, review_score_desc: 'Very Positive' } }
+    },
+    getText: async () => html,
+  })
+  const first = await service.getStoreReviews(123, 'CN', 'schinese')
+  assert.equal(first.percent, 80)
+  assert.equal(first.totalReviews, 257219)
+  const second = await service.getStoreReviews(123, 'CN', 'schinese')
+  assert.deepEqual(second, first)
+  assert.equal(apiCalls, 1)
 })
 
 test('a failing API is short-circuited and parsed from the store page', async () => {

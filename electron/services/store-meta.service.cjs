@@ -56,38 +56,48 @@ function createStoreMetaService({
     if (reviewsInFlight.has(key)) return reviewsInFlight.get(key)
 
     const promise = (async () => {
-      let reviews = null
-      if (Date.now() >= apiDisabledUntil) {
-        try {
-          const result = await getJSON(endpoints.urls.appreviews(appid, cc), {
-            retries: 0, timeoutMs: networkConfig.STORE_META_TIMEOUT_MS,
-          })
-          const summary = result && result.query_summary
-          if (summary) {
-            const positive = summary.total_positive || 0
-            const negative = summary.total_negative || 0
-            const total = positive + negative
-            reviews = {
-              reviewScoreDesc: summary.review_score_desc || '',
-              totalPositive: positive,
-              totalNegative: negative,
-              totalReviews: total,
-              percent: total > 0 ? Math.round((positive / total) * 100) : null,
-            }
-          }
-        } catch {
-          // The endpoint redirects to the storefront in some regions; stop retrying it briefly.
-          apiDisabledUntil = Date.now() + cacheConfig.CACHE_TTL.metaFailure
-        }
-      }
-
       const fallbackOptions = { maxRegions: 1, retries: 0, timeoutMs: networkConfig.STORE_META_TIMEOUT_MS }
-      if (!reviews || reviews.percent === null) {
+
+      // Start both channels at once. A failing API must never add latency to the HTML path.
+      const apiTask = (async () => {
+        if (Date.now() >= apiDisabledUntil) {
+          try {
+            const result = await getJSON(endpoints.urls.appreviews(appid, cc), {
+              retries: 0, timeoutMs: networkConfig.STORE_META_TIMEOUT_MS,
+            })
+            const summary = result && result.query_summary
+            if (summary) {
+              const positive = summary.total_positive || 0
+              const negative = summary.total_negative || 0
+              const total = positive + negative
+              return {
+                reviewScoreDesc: summary.review_score_desc || '',
+                totalPositive: positive,
+                totalNegative: negative,
+                totalReviews: total,
+                percent: total > 0 ? Math.round((positive / total) * 100) : null,
+              }
+            }
+          } catch {
+            // The endpoint redirects to the storefront in some regions; stop retrying it briefly.
+            apiDisabledUntil = Date.now() + cacheConfig.CACHE_TTL.metaFailure
+          }
+        }
+        return null
+      })()
+
+      const htmlTask = (async () => {
         try {
           const { html } = await loadPage(appid, cc, lang, fallbackOptions)
-          if (html) reviews = parseReviews(html)
-        } catch {}
-      }
+          return html ? parseReviews(html) : null
+        } catch {
+          return null
+        }
+      })()
+
+      const [apiReviews, htmlReviews] = await Promise.all([apiTask, htmlTask])
+      let reviews = apiReviews || htmlReviews
+
       if ((!reviews || reviews.percent === null) && lang !== 'english') {
         try {
           const { html } = await loadPage(appid, cc, 'english', fallbackOptions)

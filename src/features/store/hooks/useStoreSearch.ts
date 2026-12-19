@@ -59,7 +59,7 @@ export function useStoreSearch(cc: string, lang: string, onViewChange: (view: 's
 
   useEffect(() => {
     if (!query.trim()) return
-    const timer = setTimeout(() => { void search(query) }, 450)
+    const timer = setTimeout(() => { void search(query) }, 220)
     return () => clearTimeout(timer)
   }, [query, search])
 

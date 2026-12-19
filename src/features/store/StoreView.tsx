@@ -57,7 +57,7 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
     inputRef.current?.focus()
   }, [])
 
-  const { detailAppid, detail, reviews, reviewsLoading, userTags, detailLoading, openDetail, closeDetail } = useGameDetails(showMedia)
+  const { detailAppid, detail, reviews, userTags, openDetail, closeDetail } = useGameDetails(showMedia)
 
   const openOfficialWishlist = () => window.steamVault.openExternal(urls.officialWishlist())
 
@@ -155,11 +155,9 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
             <div className="empty-state">
               <div className="empty-emoji">♡</div>
               <p>
-                {wishLoading
-                  ? '正在读取账号愿望单…'
-                  : wishDiscountOnly
-                    ? '当前愿望单没有正在打折的游戏'
-                    : '账号愿望单为空，或愿望单设为私密'}
+                {wishDiscountOnly
+                  ? '当前愿望单没有正在打折的游戏'
+                  : '账号愿望单为空，或愿望单设为私密'}
               </p>
               {wishDiscountOnly ? (
                 <button className="wishlist-go-search" onClick={() => setWishDiscountOnly(false)}>显示全部</button>
@@ -192,9 +190,7 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
           appid={detailAppid}
           detail={detail}
           reviews={reviews}
-          reviewsLoading={reviewsLoading}
           userTags={userTags}
-          loading={detailLoading}
           showMedia={showMedia}
           targetCurrency={targetCurrency}
           rates={rates}
