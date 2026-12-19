@@ -1,7 +1,7 @@
 /** Steam featured categories and sale discovery service. */
 function createDiscoverService({
   endpoints, cacheConfig, getJSON, parseSearchHtml,
-  zeroDecimalCurrencies, getFresh, setBounded, runInFlight,
+  getFresh, setBounded, runInFlight,
 }) {
   const discoverCache = new Map()
   const discoverInFlight = new Map()
@@ -29,7 +29,7 @@ async function getDiscover(cc = 'CN', lang = 'schinese') {
     const saleUrl = endpoints.urls.specialsSearch(cc, lang)
     const saleData = await getJSON(saleUrl, { retries: 1 })
     const currency = (data.curr && data.curr.toLowerCase && data.curr.toLowerCase()) || 'cn'
-    const sales = parseSearchHtml(saleData.results_html || '', currency, zeroDecimalCurrencies)
+    const sales = parseSearchHtml(saleData.results_html || '', currency)
     for (const it of sales) {
       // Keep discounted titles only.
       if ((it.price?.discount || 0) > 0) add(it.appid, it.name, it.image, '特惠')

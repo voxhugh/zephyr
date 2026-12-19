@@ -19,11 +19,11 @@ const { createWishlistService } = require('./services/wishlist.service.cjs')
 const { createDiscoverService } = require('./services/discover.service.cjs')
 const { createCurrencyService } = require('./services/currency.service.cjs')
 
-const { CC_CURRENCY, ZERO_DECIMAL } = appConfig
+const { CC_CURRENCY } = appConfig
 const { searchStore } = createSearchService({
-  endpoints, cacheConfig, currencyByRegion: CC_CURRENCY, zeroDecimalCurrencies: ZERO_DECIMAL,
+  endpoints, cacheConfig, currencyByRegion: CC_CURRENCY,
   getJSON, getText,
-  parseSearchHtml: (html, currency, zeroDecimal) => parseSearchHtml(html, currency, zeroDecimal, reviewMatchFromTooltip),
+  parseSearchHtml: (html, currency) => parseSearchHtml(html, currency, reviewMatchFromTooltip),
   getFresh, setBounded, runInFlight,
 })
 const { getAppDetails } = createDetailsService({
@@ -40,7 +40,7 @@ const { getWishlist } = createWishlistService({
 })
 const { getDiscover } = createDiscoverService({
   endpoints, cacheConfig, getJSON, parseSearchHtml,
-  zeroDecimalCurrencies: ZERO_DECIMAL, getFresh, setBounded, runInFlight,
+  getFresh, setBounded, runInFlight,
 })
 const { getExchangeRates } = createCurrencyService({
   endpoints, cacheConfig, fallbackRates: appConfig.FALLBACK_RATES,

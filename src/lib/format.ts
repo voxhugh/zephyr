@@ -1,16 +1,21 @@
 import { CURRENCY_META } from './config'
 
-/** Format a minor-unit price using its currency metadata. */
-export function formatPrice(price: { currency: string; initial: number; final: number; discount: number } | null): string {
+type PriceLike = { currency: string; initial: number; final: number; discount: number }
+
+/** Format a price label from our own currency metadata, not Steam's formatted string.
+ * Currencies sharing a glyph (JPY and CNY both use ¥) stay distinguishable this way. */
+export function formatPriceLabel(price: PriceLike | null, which: 'initial' | 'final' = 'final'): string {
   if (!price) return '—'
+  if (!price.currency || (price.final === 0 && price.initial === 0)) return '免费'
   const meta = CURRENCY_META[price.currency]
   const symbol = meta?.symbol || price.currency + ' '
-  const divisor = meta?.zeroDecimal ? 1 : 100
-  const amount = (price.final / divisor).toFixed(price.final % divisor === 0 ? 0 : 2)
+  const minor = which === 'initial' ? price.initial : price.final
+  const decimals = minor % 100 === 0 ? 0 : 2
+  const amount = (minor / 100).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
   return `${symbol}${amount}`
 }
 
-/** Convert a price using rates normalized against CNY; return null when unavailable. */
+/** Convert a minor-unit price using rates normalized against CNY; return null when unavailable. */
 export function convertPrice(
   price: { currency: string; final: number } | null,
   target: string,
@@ -19,8 +24,7 @@ export function convertPrice(
   if (!price || !rates || !target || target === 'AUTO') return null
   const from = price.currency
   if (!from || from === target || !rates[from] || !rates[target]) return null
-  const divisor = CURRENCY_META[from]?.zeroDecimal ? 1 : 100
-  const major = price.final / divisor
+  const major = price.final / 100
   const cny = major / rates[from]      // Normalize to CNY.
   return { currency: target, amount: cny * rates[target] } // Convert to the target currency.
 }

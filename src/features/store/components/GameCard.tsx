@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { Gamepad2, Star, Monitor, Apple, Terminal, Heart, Trash2 } from 'lucide-react'
 import type { SearchItem, AppDetails } from '../../../types'
-import { formatPrice, convertPrice, formatConverted, scoreGrade } from '../../../lib/format'
+import { formatPriceLabel, convertPrice, formatConverted, scoreGrade } from '../../../lib/format'
 
 type CardItem = {
   appid: number
@@ -51,10 +51,9 @@ export const GameCard = memo(function GameCard({ item, targetCurrency, rates, in
 }) {
   const price = item.price
   const hasDiscount = !!price && price.discount > 0
-  const isFree = !!price && price.final === 0 && price.initial === 0
   const converted = convertPrice(price, targetCurrency, rates)
-  const finalLabel = price?.finalFormatted || (isFree ? '免费' : formatPrice(price))
-  const initialLabel = price?.initialFormatted
+  const finalLabel = formatPriceLabel(price, 'final')
+  const initialLabel = hasDiscount ? formatPriceLabel(price, 'initial') : ''
   const handleOpen = () => onOpen(item.appid, item, seedHasHeader)
   const handleWish = () => onToggleWish(item, inWishlist)
   return (

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { X, ExternalLink, ThumbsUp, Heart, HeartOff } from 'lucide-react'
 import type { AppDetails, Reviews } from '../../types'
-import { convertPrice, formatConverted, reviewTier } from '../../lib/format'
+import { convertPrice, formatConverted, formatPriceLabel, reviewTier } from '../../lib/format'
 import { urls } from '../../lib/config'
 import { GameMedia } from './components/GameMedia'
 import { GameInfo } from './components/GameInfo'
@@ -68,12 +68,12 @@ export function GameDetail({ appid, detail, reviews, userTags, showMedia, target
                 <div className="detail-price-block">
                   {detail.price?.discount ? (
                     <>
-                      <span className="price-original">{detail.price.initialFormatted}</span>
+                      <span className="price-original">{formatPriceLabel(detail.price, 'initial')}</span>
                       <span className="price-discount">-{detail.price.discount}%</span>
-                      <span className="price-final">{detail.price.finalFormatted}</span>
+                      <span className="price-final">{formatPriceLabel(detail.price, 'final')}</span>
                     </>
                   ) : (
-                    <span className="price-final">{detail.price?.finalFormatted || '价格暂不可用'}</span>
+                    <span className="price-final">{detail.price ? formatPriceLabel(detail.price, 'final') : '价格暂不可用'}</span>
                   )}
                   {converted && <span className="price-converted-inline">{formatConverted(converted)}</span>}
                 </div>

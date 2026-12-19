@@ -36,7 +36,11 @@ function createSettingsStore(app, legacyUserDataDir) {
       const parsed = JSON.parse(fs.readFileSync(settingsPath(), 'utf8'))
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ...DEFAULT_SETTINGS }
 
-      const next = { ...DEFAULT_SETTINGS, ...parsed }
+      // Project onto the known key set so legacy/unknown fields never leak to the renderer.
+      const next = { ...DEFAULT_SETTINGS }
+      for (const key of Object.keys(DEFAULT_SETTINGS)) {
+        if (parsed[key] !== undefined) next[key] = parsed[key]
+      }
       if (next.proxy === 'none') next.proxy = 'system'
       if (typeof next.steamId !== 'string' || (next.steamId !== '' && !/^[0-9]{17}$/.test(next.steamId))) next.steamId = ''
       if (typeof next.cc !== 'string' || !/^[A-Z]{2}$/.test(next.cc)) next.cc = DEFAULT_SETTINGS.cc
@@ -53,7 +57,6 @@ function createSettingsStore(app, legacyUserDataDir) {
       if (next.proxy !== 'custom') next.customProxy = ''
       if (typeof next.showMedia !== 'boolean') next.showMedia = DEFAULT_SETTINGS.showMedia
       if (typeof next.autoCheckUpdates !== 'boolean') next.autoCheckUpdates = DEFAULT_SETTINGS.autoCheckUpdates
-      delete next.apiKey
       next.theme = 'geek'
       return next
     } catch {

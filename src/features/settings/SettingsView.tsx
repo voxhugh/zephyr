@@ -3,6 +3,7 @@ import {
   Settings2, UserRound, Globe2, Wifi, Check, Loader2,
 } from 'lucide-react'
 import type { Settings, DetectedAccount } from '../../types'
+import { DEFAULT_SETTINGS } from '../../lib/config'
 import { useUpdate } from './hooks/useUpdate'
 
 interface Props {
@@ -48,7 +49,11 @@ export function SettingsView({ settings, onSave, embedded = false }: Props) {
     setSaving(true)
     setSaveError('')
     try {
-      await onSave(form)
+      // Only submit known keys; never echo backend-only/legacy fields back into the patch.
+      const patch = Object.fromEntries(
+        Object.keys(DEFAULT_SETTINGS).map((key) => [key, form[key as keyof Settings]]),
+      ) as Partial<Settings>
+      await onSave(patch)
       setSaved(true)
       setTimeout(() => setSaved(false), 2000)
     } catch (error) {
