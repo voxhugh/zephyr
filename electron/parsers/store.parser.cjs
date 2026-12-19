@@ -1,18 +1,18 @@
 /** Pure parsers for Steam store HTML and wishlist SSR payloads. */
-/** 从商店页 HTML 解析好评率与评价总数 */
+/** Parse review scores and totals from store HTML. */
 function parseReviews(html) {
   if (!html) return null
   let percent = null
   let total = 0
-  // 商店页有多条 tooltip（近30天/全部语言/你的语言）。
-  // 取评价总数最大的那条 = 全部语言总评，最准确。
+  // The page includes separate tooltips for different review scopes.
+  // Use the largest total to select the all-language summary.
   const re = /(\d+)%\s+of\s+the\s+([\d,]+)\s+user reviews/gi
   let m, best = 0
   while ((m = re.exec(html))) {
     const n = parseInt(m[2].replace(/,/g, ''), 10)
     if (n > best) { best = n; percent = parseInt(m[1], 10); total = n }
   }
-  // 评价档位文字（取第一个非空）
+  // Use the first available review label.
   const descMatch = html.match(/game_review_summary[^>]*>\s*([^<]+)</i)
   let desc = descMatch ? descMatch[1].trim() : ''
   if (!desc) {
@@ -32,11 +32,11 @@ function parseReviews(html) {
   }
 }
 
-/** 从商店页 HTML 解析「玩家标签」（ Popular user-defined tags，可在 glance_tags 区块找到） */
+/** Parse user-defined tags from the store page. */
 function parseUserTags(html) {
   if (!html) return []
-  // 用户自定义标签就是商店页里所有 <a class="app_tag" ...>标签名</a>
-  // （位于 glance_tags popular_tags 区块；"+"按钮是 div.app_tag，不会被匹配）
+  // User-defined tags are rendered as app_tag links.
+  // The add-tag control is a div and is not matched.
   const tags = []
   const re = /<a[^>]*class="app_tag"[^>]*>([\s\S]*?)<\/a>/gi
   let m
@@ -48,11 +48,7 @@ function parseUserTags(html) {
 }
 
 
-/**
- * 从愿望单 SSR 页的 React Query 缓存里提取已内嵌的 StoreItem（首屏约 20 条）。
- * 结构：{"state":{"data":{...},"queryKey":["StoreItem","app_<id>",...]}}
- * 拿到 name 与 best_purchase_option（价格/折扣），封面用标准 CDN 构造，省去一次 appdetails 请求。
- */
+/** Extract embedded StoreItem data from wishlist SSR cache to reuse names and prices. */
 function parseSsrStoreItems(html, cc, currencyByRegion, headerImage) {
   const map = {}
   const pat = /"queryKey":\["StoreItem","app_(\d+)"/g
@@ -63,7 +59,7 @@ function parseSsrStoreItems(html, cc, currencyByRegion, headerImage) {
     const st = html.lastIndexOf('"state":{"data":', m.index)
     if (st < 0) continue
     const s = html.indexOf('{', st + '"state":'.length)
-    // 括号配对取 state 对象
+    // Match the state object's closing brace.
     let depth = 0, end = -1, inStr = false, esc = false
     for (let i = s; i < html.length; i++) {
       const c = html[i]

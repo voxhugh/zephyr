@@ -1,7 +1,4 @@
-/**
- * Steam 业务服务入口。
- * 网络传输、代理和缓存基础能力位于 infrastructure/，此文件只编排 Steam 业务。
- */
+/** Composition root for Steam services. */
 const { app } = require('electron')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -23,7 +20,7 @@ const { createDiscoverService } = require('./services/discover.service.cjs')
 const { createCurrencyService } = require('./services/currency.service.cjs')
 
 
-/** 区域 → 币种码 / 无小数位币种：统一在 config 维护 */
+/** Region-to-currency mappings and zero-decimal currencies. */
 const { CC_CURRENCY, ZERO_DECIMAL } = appConfig
 const { searchStore } = createSearchService({
   endpoints,
@@ -89,9 +86,9 @@ const { getExchangeRates } = createCurrencyService({
   runInFlight,
 })
 
-/* 用户库存/成就实现已归档到 archive/library-core/steam-api-with-library.cjs，默认构建不再包含。 */
 
-/** 启动时清理旧模块遗留缓存：超过 30 天未更新的缓存文件删除 */
+
+/** Remove legacy cache files older than the configured retention period. */
 function cleanupCaches() {
   const maxAge = cacheConfig.CACHE_TTL.staleCleanup
   const now = Date.now()

@@ -1,6 +1,6 @@
 import { CURRENCY_META } from './config'
 
-/** 价格整数（分）格式化为本地货币字符串 */
+/** Format a minor-unit price using its currency metadata. */
 export function formatPrice(price: { currency: string; initial: number; final: number; discount: number } | null): string {
   if (!price) return '—'
   const meta = CURRENCY_META[price.currency]
@@ -10,7 +10,7 @@ export function formatPrice(price: { currency: string; initial: number; final: n
   return `${symbol}${amount}`
 }
 
-/** 把价格换算到目标货币。汇率以 CNY 为基准（1 CNY = rates[X] X）。AUTO 或缺失返回 null */
+/** Convert a price using rates normalized against CNY; return null when unavailable. */
 export function convertPrice(
   price: { currency: string; final: number } | null,
   target: string,
@@ -21,11 +21,11 @@ export function convertPrice(
   if (!from || from === target || !rates[from] || !rates[target]) return null
   const divisor = CURRENCY_META[from]?.zeroDecimal ? 1 : 100
   const major = price.final / divisor
-  const cny = major / rates[from]      // 先归一到人民币
-  return { currency: target, amount: cny * rates[target] } // 再换成目标货币
+  const cny = major / rates[from]      // Normalize to CNY.
+  return { currency: target, amount: cny * rates[target] } // Convert to the target currency.
 }
 
-/** 格式化换算结果，形如「≈ ¥42.6」 */
+/** Format a converted amount for display. */
 export function formatConverted(c: { currency: string; amount: number } | null): string {
   if (!c) return ''
   const meta = CURRENCY_META[c.currency]
@@ -34,7 +34,7 @@ export function formatConverted(c: { currency: string; amount: number } | null):
   return `${symbol}${c.amount.toFixed(decimals)}`
 }
 
-/** 好评率 → 卡片金色分档：分数越高金色越浓，低分中性 */
+/** Map a review percentage to its visual grade. */
 export function scoreGrade(percent: number | null): 'hot' | 'good' | 'fair' | 'low' {
   if (percent == null) return 'low'
   if (percent >= 90) return 'hot'
@@ -43,7 +43,7 @@ export function scoreGrade(percent: number | null): 'hot' | 'good' | 'fair' | 'l
   return 'low'
 }
 
-/** 好评率档位 → 中文描述与颜色 */
+/** Map a review percentage to its localized label and tone. */
 export function reviewTier(percent: number | null, desc?: string): { label: string; tone: 'positive' | 'mixed' | 'negative' | 'unknown' } {
   if (percent === null) {
     if (!desc) return { label: '暂无评价', tone: 'unknown' }

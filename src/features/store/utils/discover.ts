@@ -11,7 +11,6 @@ export function pickBatch(pool: DiscoverItem[], n: number, seed: number): Discov
     }
     return arr
   }
-  // 兜底热词无来源标签，直接洗牌
   if (!pool.some((d) => d.tag)) return shuffle(pool).slice(0, n)
   const groups = new Map<string, DiscoverItem[]>()
   for (const d of pool) {

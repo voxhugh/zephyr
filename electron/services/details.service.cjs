@@ -24,7 +24,7 @@ async function getAppDetails(appid, cc = 'CN', lang = 'schinese', includeMedia =
     const data = await getJSON(url)
     let entry = data[String(appid)]
     if (!entry || !entry.success) {
-      // 换英文重试一次（仍用轻量 filters）
+      // Retry once in English with the same lightweight filters.
       const fallbackUrl = endpoints.urls.appDetails(appid, cc, 'english', filters)
       const fb = await getJSON(fallbackUrl)
       entry = fb[String(appid)]
