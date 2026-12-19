@@ -6,9 +6,7 @@
   <p><strong>Find your next game, instantly.</strong></p>
   <p>A lightweight, simple Steam store search tool that makes discovering your next game easier.</p>
 
-  <p>
-    English · <a href="README.md">简体中文</a>
-  </p>
+  <p>English · <a href="README.md">简体中文</a></p>
 
   <p>
     <a href="https://github.com/voxhugh/zephyr/releases/latest"><img src="https://img.shields.io/github/v/release/voxhugh/zephyr?style=flat-square" alt="Release" /></a>
@@ -61,7 +59,7 @@ You can configure the store region and target currency independently in Settings
 
 Electron · React · TypeScript · Vite · electron-builder
 
-## Development
+## Local Development
 
 ```bash
 git clone https://github.com/voxhugh/zephyr.git
@@ -76,14 +74,9 @@ To build the Windows installer:
 npm run dist
 ```
 
-## Development Standards & Maintenance Guide
+## Developer Documentation
 
-<div align="center">
-  <strong>Required reading for developers and coding agents</strong>
-  <p>Before adding features, fixing bugs, or modifying existing code, read and follow the <a href="docs/development/README.md">Zephyr Developer &amp; Maintenance Guide</a>.</p>
-  <p>The guide defines the project architecture, module boundaries, coding conventions, IPC security, networking and caching rules, testing requirements, and Git / CI / release workflow. Do not bypass established layers or introduce inconsistent implementations.</p>
-</div>
-
+See the [Developer & Maintenance Guide](docs/development/README.md) for project architecture, engineering standards, and maintenance practices.
 
 ## Contributing
 

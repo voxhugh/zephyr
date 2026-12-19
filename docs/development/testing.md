@@ -2,64 +2,47 @@
 
 ## 测试原则
 
-测试应验证可观察行为和边界条件，而不只是内部实现细节。优先覆盖安全、数据正确性、失败恢复、缓存和并发等容易回归的行为。
+测试应验证可观察行为、业务契约和边界条件，而不只是内部实现细节。优先覆盖安全、数据正确性、失败恢复、缓存、并发和兼容性等高风险行为。
 
-## 当前自动化测试
+测试目录和文件会随功能演进；本手册不维护逐项测试文件清单。新增测试应放在与被测模块相邻或项目既定的测试位置，并遵循现有命名和运行方式。
 
-Electron 测试位于 electron/test/：
+## 测试层级
 
-- ipc.test.cjs：IPC 参数校验、设置更新和安全边界。
-- cache-manager.test.cjs：缓存 TTL、容量淘汰、in-flight 合并和失败清理。
-- service-concurrency.test.cjs：HTTP 重试策略、限流处理、批量并发限制和请求合并。
-- account-detector.test.cjs：Steam 安装路径发现、账号去重和登录账号信息合并。
-- search-parser.test.cjs：搜索结果解析及评价百分比来源约束。
-- wishlist.test.cjs：愿望单详情补全失败时保留 app ID。
-- store-meta.test.cjs：评价元数据失败后的短 TTL 重试。
+- **纯函数测试**：验证解析、归一化、格式转换和业务规则。
+- **模块测试**：通过注入依赖验证 service、缓存、网络策略和持久化行为。
+- **边界测试**：验证 IPC 输入校验、权限、URL allowlist 和错误返回。
+- **集成/构建验证**：验证跨模块契约、Renderer 构建和最终打包资源。
+- **手动验收**：用于自动化难以覆盖的真实 UI、系统集成和外部服务行为。
 
-当前测试命令：
+优先使用可控 mock 和样本数据。自动化测试不应依赖真实 Steam 服务或不受控网络。
 
-    node --test electron/test/*.test.cjs
-
-当前 package scripts 未定义独立 test script；不要假设 npm test 存在。
-
-## 按变更选择验证
+## 按变更风险选择验证
 
 | 变更类型 | 最低验证 |
 |---|---|
 | 纯 Markdown、注释或格式调整 | 检查 diff、链接和 Markdown 结构；不要求触发 CI |
-| Renderer 组件、Hook、类型或样式逻辑 | npm run build |
-| Electron CJS、IPC、service、parser、infrastructure | node --test electron/test/*.test.cjs，并对 CJS 文件运行 node --check |
-| 共享资源 JSON、打包清单或构建配置 | Renderer build、相关 Electron tests 和安装包资源检查 |
-| 依赖或 lockfile | npm ci 后执行完整相关验证 |
-| 发布工作流 | 检查 workflow 语法、触发条件、权限和制品路径；按需执行发布构建 |
+| Renderer 组件、Hook、类型或样式逻辑 | 执行 Renderer build |
+| Electron、IPC、service、parser 或基础设施 | 执行相关自动化测试和语法检查 |
+| 共享资源、打包清单或构建配置 | 执行相关测试、Renderer build 和安装包资源检查 |
+| 依赖或 lockfile | 在干净环境安装依赖并执行受影响的完整验证 |
+| CI 或发布工作流 | 检查 workflow 语法、触发条件、权限和制品路径，并按风险执行构建 |
 
-跨多个类别时，取验证项的并集。
-
-## 完整 CI
-
-当前 CI 工作流为 .github/workflows/ci.yml，在分支 push、pull request 和手动触发时执行，包含：
-
-1. Windows runner 与 Node.js 22。
-2. npm ci。
-3. Electron CommonJS 语法检查。
-4. Electron 自动化测试。
-5. Renderer release build。
-6. Windows x64 NSIS 安装包构建。
-7. 检查 app.asar 中包含 shared/steam-resources.json。
-
-CI 通过是交付的重要证据，但不能替代业务行为和手动 UI 流程审查。
+跨多个类别时，取验证项的并集。具体命令以项目 package scripts 和 CI workflow 为准，避免在手册中维护易过时的命令或测试文件列表。
 
 ## 测试设计要求
 
-- 每个新增 IPC 参数约束至少有合法与非法输入用例。
-- 每个新增缓存行为至少覆盖命中、过期或失效，以及失败清理。
-- 并发逻辑应验证同 key 合并、不同 key 隔离、上限和失败行为。
-- 重试逻辑应验证可重试与不可重试状态码，尤其是 429。
-- Parser 应覆盖缺失字段、异常结构和代表性正常数据。
+- 输入校验覆盖合法、非法、边界和缺失值。
+- 缓存行为覆盖命中、过期/失效和失败清理。
+- 并发逻辑覆盖同 key 合并、不同 key 隔离、上限和失败行为。
+- 重试逻辑覆盖可重试与不可重试状态，尤其是限流。
+- Parser 覆盖缺失字段、异常结构和代表性正常数据。
+- 持久化逻辑覆盖旧数据、非法数据、写入失败和迁移行为。
 - Bug 修复尽可能增加能复现旧问题的回归测试。
 
-测试应稳定、可重复，不依赖真实 Steam 服务或不受控网络；优先注入依赖和使用 mock。
+测试应稳定、可重复，避免依赖时间、随机性、真实用户数据或外部服务的不确定状态。
 
 ## CI 触发约定
 
 只有可能影响编译、构建、运行时行为、依赖解析或测试逻辑的改动，才需要触发或检查 CI。纯文档、注释和格式变更不触发 CI。混合提交包含实际逻辑变更时，按逻辑变更执行验证。
+
+CI 结果是交付证据之一，但不能替代对业务行为、差异范围和未覆盖场景的审查。
