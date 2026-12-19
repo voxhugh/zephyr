@@ -1,7 +1,4 @@
-/**
- * Backward-compatible configuration facade.
- * New code should import the narrow module it depends on from config/.
- */
+/** Backward-compatible configuration facade. */
 module.exports = {
   ...require('./config/endpoints.cjs'),
   ...require('./config/network.cjs'),

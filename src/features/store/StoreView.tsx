@@ -24,7 +24,7 @@ interface Props {
 export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showMedia, targetCurrency, rates }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [wishDiscountOnly, setWishDiscountOnly] = useState(false)
-  // 探索区安静呈现：后台拉一次，失败回退固定热词；seed 挂载时随机定，每次启动自然换一批
+  // Load discovery suggestions in the background and keep fallback terms on failure.
   const [discoverPool, setDiscoverPool] = useState<DiscoverItem[]>(FALLBACK_DISCOVER)
   const discoverSeed = useRef((Math.random() * 0xffffffff) >>> 0)
   const { wishlist, wishLoading, loadWishlist } = useWishlist(onWishlistCount)
@@ -36,7 +36,7 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
   const shownWishlist = wishDiscountOnly ? discountedWishlist : wishlist
 
 
-  // 探索池：独立异步请求，不阻塞搜索。失败静默保留兜底热词。
+  // Discovery loads independently and never blocks search.
   useEffect(() => {
     let alive = true
     window.steamVault.getDiscover(cc, lang).then((res) => {
@@ -50,8 +50,7 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
     [discoverPool]
   )
 
-  // 加入/移除都跳游戏详情页，由用户在 Steam 登录态下点官方按钮完成写入。
-  // 不走 wishlist/add|remove 直链：add 会被 302 到主域名、remove 已被 Steam 废弃（GET 返回拒绝访问）。
+  // Manage wishlist entries on the Steam store page; direct add/remove endpoints are unsupported.
   const toggleWish = useCallback((item: CardItem, _isIn: boolean) => {
     window.steamVault.openExternal(urls.storePage(item.appid))
   }, [])

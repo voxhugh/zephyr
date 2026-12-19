@@ -19,10 +19,7 @@ function shouldRetry(status, error) {
   return Boolean(error)
 }
 
-/**
- * 单通道 GET。超时覆盖请求和响应正文的完整生命周期。
- * 仅重试网络错误、超时和 5xx/408；403、429 等客户端/限流状态不立即重放。
- */
+/** Performs a GET with a full response-body timeout; retries network errors, 408, and 5xx only. */
 async function requestOnce(url, options = {}) {
   const {
     retries = cfg.NETWORK.retryCount,

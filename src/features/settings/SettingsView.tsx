@@ -70,7 +70,6 @@ export function SettingsView({ settings, onSave, embedded = false }: Props) {
 
       <div className="settings-scroll">
         {embedded && <h2 className="settings-title">设置</h2>}
-        {/* 账号 */}
         <section className="settings-section glass">
           <div className="section-head"><UserRound size={18} /><div><h2>愿望单账号</h2><p>读取公开愿望单</p></div></div>
 
@@ -103,7 +102,6 @@ export function SettingsView({ settings, onSave, embedded = false }: Props) {
           </div>
         </section>
 
-        {/* 网络 */}
         <section className="settings-section glass">
           <div className="section-head"><Wifi size={18} /><div><h2>网络与区域</h2><p>代理与价格区域</p></div></div>
 

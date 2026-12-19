@@ -1,5 +1,5 @@
 /** Pure parsing helpers for Steam search-page HTML. */
-/** 从「¥45.00 / $6.99 / NT$ 1,180 / ₩22,000」里提取数字（分） */
+/** Parse localized price text into minor units. */
 function formattedToCents(text, currency, zeroDecimalCurrencies) {
   if (!text) return 0
   const m = text.replace(/,/g, '').match(/[\d.]+/)
@@ -9,16 +9,11 @@ function formattedToCents(text, currency, zeroDecimalCurrencies) {
   return zeroDecimalCurrencies.has(currency) ? Math.round(num) : Math.round(num * 100)
 }
 
-/**
- * 解析 Steam 搜索页 HTML。相比 storesearch API 的优势：
- *  - 名称随 l 参数本地化（简体中文能搜到中文名）
- *  - 带折扣百分比、原价、折扣价
- * 每条 .search_result_row：data-ds-appid、.title、capsule img、discount_block、好评率 tooltip
- */
+/** Parse localized Steam search results, including prices, discounts, and review scores. */
 function parseSearchHtml(html, currency, zeroDecimalCurrencies) {
   const items = []
   if (!html) return items
-  // 按 <a 标签切块，保留整段属性（appid 在 class 之前，不能只从 class 处切）
+  // Split on anchor tags and preserve their full attributes.
   const anchors = html.split(/<a\s/).slice(1)
   for (const row of anchors) {
     if (!/class="search_result_row/.test(row)) continue
@@ -33,12 +28,12 @@ function parseSearchHtml(html, currency, zeroDecimalCurrencies) {
     const imgM = row.match(/<div class="search_capsule">\s*<img[^>]*src="([^"]+)"/)
     const image = imgM ? imgM[1].replace(/&amp;/g, '&') : ''
 
-    // 折扣块：no_discount 类表示无折扣；否则 data-discount="70"
+    // Read the discount percentage unless the block has no_discount.
     const dbM = row.match(/<div class="discount_block[^"]*"[^>]*data-discount="(\d+)"/)
     const discount = dbM ? parseInt(dbM[1], 10) || 0 : 0
     const origM = row.match(/class="discount_original_price">([^<]+)</)
     const finalM = row.match(/class="discount_final_price">([^<]+)</)
-    // 无折扣时 final price 也在 final_price 里
+    // The final price is also present when no discount applies.
     const finalTxt = finalM ? finalM[1].trim() : ''
     const origTxt = origM ? origM[1].trim() : ''
     let initial = 0, final = 0
@@ -51,13 +46,13 @@ function parseSearchHtml(html, currency, zeroDecimalCurrencies) {
       ? { currency, initial, final, discount, initialFormatted: origTxt, finalFormatted: finalTxt }
       : null
 
-    // 平台
+    // Platforms.
     const platforms = {
       windows: /platform_img win/.test(row),
       mac: /platform_img mac/.test(row),
       linux: /platform_img linux/.test(row),
     }
-    // 好评率：从 tooltip 的 data-tooltip-html 里取「82%」
+    // Extract the review percentage from the tooltip.
     let percent = null
     const tipM = row.match(/data-tooltip-html="([^"]*)"/)
     if (tipM) {
@@ -70,7 +65,7 @@ function parseSearchHtml(html, currency, zeroDecimalCurrencies) {
   return items
 }
 
-/** 解码常见 HTML 实体 */
+/** Decode common HTML entities. */
 function decodeEntities(s) {
   return String(s)
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')

@@ -22,9 +22,9 @@ async function searchStore(term, cc = 'CN', lang = 'schinese') {
       setBounded(searchCache, cacheKey, { ts: Date.now(), data }, cacheConfig.CACHE_MAX_ENTRIES)
       return data
     }
-  } catch (e) { /* 落到 API 回退 */ }
+  } catch (e) { /* Fall back to the store search API. */ }
 
-  // 回退：storesearch API（无折扣、英文优先，但稳定）
+  // The store search API is less localized but more reliable.
   const url = endpoints.urls.storeSearch(normalizedTerm, lang, cc)
   const data = await getJSON(url)
   const items = (data.items || [])

@@ -16,7 +16,7 @@ async function getExchangeRates() {
         return data.rates
       }
     } catch (e) {}
-    // 失败回退也短暂缓存，避免离线状态下每次渲染都重复请求。
+    // Briefly cache fallback rates to avoid repeated requests while offline.
     setBounded(ratesCache, 'CNY', { data: fallbackRates, ts: Date.now(), fallback: true }, 2)
     return fallbackRates
   })

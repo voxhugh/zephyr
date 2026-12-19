@@ -12,18 +12,14 @@ async function fetchStoreHtml(appid, cc = 'CN', lang = 'english') {
     try {
       const url = endpoints.urls.appPage(appid, region, lang)
       const html = await getText(url, { retries: 1 })
-      // 锁区页可能返回 200 但是极小/跳转壳，要求内容体量足够
+      // Reject region-blocked shells that return HTTP 200 with minimal content.
       if (html && html.length > 8000 && /<\/html>/i.test(html)) return { html, cc: region }
     } catch (e) { lastErr = e }
   }
   throw lastErr || new Error('商店页全部区域均不可用')
 }
 
-/**
- * 评价 + 玩家标签：并行拉取，缓存 10 分钟，合并并发请求。
- * 评价优先 appreviews JSON；标签走商店页。只有 JSON 不可用时才补抓英文页，
- * 避免过去「JSON → 中文页 → 英文页」串行三轮等待。
- */
+/** Fetch reviews and tags concurrently; use the English page only as a review fallback. */
 
 async function getStoreMeta(appid, cc = 'CN', lang = 'schinese') {
   const key = `${appid}|${cc}|${lang}`
@@ -60,7 +56,7 @@ async function getStoreMeta(appid, cc = 'CN', lang = 'schinese') {
       tags = parseUserTags(html)
     }
 
-    // JSON 不可用时先用同页 HTML 兜底；仍无结果才额外抓英文页
+    // Fall back to page HTML, then English HTML if reviews remain unavailable.
     if ((!reviews || reviews.percent === null) && html) {
       reviews = parseReviews(html)
     }

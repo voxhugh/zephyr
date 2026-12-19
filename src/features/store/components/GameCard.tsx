@@ -13,13 +13,12 @@ type CardItem = {
   platforms: Record<string, boolean>
 }
 
-/** 用搜索结果里的现成字段先撑起详情骨架，避免等网络时出现空白 loading。 */
+/** Seed the detail view from search data while full metadata loads. */
 export function seedToDetails(appid: number, item: CardItem, seedHasHeader = false): AppDetails {
   return {
     appid,
     name: item.name,
-    // 搜索结果是胶囊缩略图，和详情 header 不同图 → 置空避免闪切；
-    // 愿望单卡片本身就是 header 大图 → 复用它，封面立刻可见，不等 appdetails。
+    // Search thumbnails differ from detail headers; wishlist entries already use header images.
     headerImage: seedHasHeader ? item.image : '',
     shortDescription: '',
     developers: [],

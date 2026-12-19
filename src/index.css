@@ -1,7 +1,4 @@
-/* ============================================================
-   Steam Vault · 设计系统
-   深色玻璃拟态 / Aurora 光晕 / iOS 风格柔和层次
-   ============================================================ */
+/* Dark glass design system. */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -30,10 +27,7 @@
   --ease: cubic-bezier(0.22, 0.8, 0.28, 1);
 }
 
-/* ============================================================
-   浅色白玻璃主题：透出桌面壁纸 + 中性石板强调 + 深色文字
-   不铺不透明底，靠 Windows acrylic 与半透明白玻璃透出壁纸
-   ============================================================ */
+/* Light theme overrides. */
 .theme-geek {
   --font: 'Inter', 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
   --bg-0: #eef1f6;
@@ -48,7 +42,7 @@
   --radius: 14px;
   --shadow: 0 18px 50px rgba(40, 50, 70, 0.16), 0 2px 8px rgba(40, 50, 70, 0.1);
 }
-/* 不铺不透明底：让窗口 acrylic 透出桌面壁纸 */
+/* Preserve the transparent acrylic window background. */
 .theme-geek .aurora-blob { display: none; }
 .theme-geek .aurora-bg { background: transparent; }
 .theme-geek .aurora-grain { opacity: 0.02; }
@@ -61,7 +55,7 @@
   overflow: hidden;
   box-shadow: 0 4px 16px rgba(30, 40, 60, 0.18);
 }
-/* 搜索框：白玻璃 */
+
 .theme-geek .search-box { background: rgba(255, 255, 255, 0.5); border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 4px 16px rgba(40,50,70,0.08); }
 .theme-geek .search-box:focus-within { border-color: rgba(120,135,160,0.5); box-shadow: 0 0 0 3px rgba(120,135,160,0.12), var(--shadow); }
 .theme-geek .search-icon { color: #6b7688; }
@@ -78,7 +72,7 @@
 .theme-geek .boot-spinner { border-top-color: #5b6678; }
 .theme-geek ::selection { background: rgba(91,102,120,0.25); }
 
-/* 浅色主题可读性：设置面板辅助文字加深加粗，避免透壁纸时发虚 */
+
 .theme-geek .section-head p,
 .theme-geek .field-hint,
 .theme-geek .save-hint,
@@ -95,7 +89,7 @@
 }
 .theme-geek .field input::placeholder { color: #5a667a; }
 
-/* 浅色主题评价分档：渐变金底 + 深色字 + 内高光；尺寸收紧，不抢游戏名/价格视线 */
+
 .theme-geek .meta-score { border: 1px solid transparent; font-size: 10.5px; font-weight: 800; padding: 2px 6px; gap: 3px; }
 .theme-geek .meta-score.grade-hot {
   color: #4a3200;
@@ -144,14 +138,14 @@ input, select { outline: none; color: inherit; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ---------------- App 骨架 ---------------- */
+/* App layout */
 .app {
   position: relative; display: flex; flex-direction: column; width: 100vw; height: 100vh;
   isolation: isolate; background: transparent;
 }
 
-/* ---------------- 顶栏（毛玻璃） ---------------- */
-/* 顶栏 + 主区共用一整块毛玻璃，不再分块 */
+/* Top bar */
+
 .app-shell {
   flex: 1; min-height: 0; display: flex; flex-direction: column;
   background: rgba(255, 255, 255, 0.3);
@@ -185,7 +179,7 @@ input, select { outline: none; color: inherit; }
 .topbar-icon.active { color: #3a4352; border-color: rgba(120,135,160,0.45); }
 .workspace { flex: 1; min-height: 0; display: flex; flex-direction: column; background: transparent; }
 
-/* ---------------- 设置浮层 ---------------- */
+/* Settings overlay */
 .settings-overlay {
   position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
   background: rgba(60,68,84,0.28); backdrop-filter: blur(8px); animation: fadeIn 0.2s ease;
@@ -226,7 +220,7 @@ input, select { outline: none; color: inherit; }
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), var(--shadow);
 }
 
-/* ---------------- 侧边栏 ---------------- */
+/* Sidebar */
 .sidebar {
   width: 232px; flex-shrink: 0; display: flex; flex-direction: column;
   padding: 26px 18px 20px;
@@ -234,7 +228,7 @@ input, select { outline: none; color: inherit; }
   border-right: 1px solid var(--stroke); backdrop-filter: blur(30px); z-index: 5;
   transition: width 0.28s var(--ease), padding 0.28s var(--ease);
 }
-/* 折叠态：只留图标的细窄静默侧栏 */
+
 .sidebar.collapsed { width: 72px; padding: 26px 12px 20px; }
 .sidebar.collapsed .brand { flex-direction: column; gap: 14px; padding: 0 0 26px; }
 .sidebar.collapsed .brand-text, .sidebar.collapsed .nav-label, .sidebar.collapsed .nav-key,
@@ -284,7 +278,7 @@ input, select { outline: none; color: inherit; }
 .status-dot i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
 .version { font-size: 10px; color: var(--text-faint); padding-left: 15px; }
 
-/* ---------------- 主区域 ---------------- */
+/* Main content */
 .main { flex: 1; position: relative; min-width: 0; display: flex; flex-direction: column; }
 .view-container { flex: 1; min-height: 0; animation: viewIn 0.4s var(--ease); }
 @keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -299,7 +293,7 @@ input, select { outline: none; color: inherit; }
 .head-badge { display: flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 20px; font-size: 11.5px; color: var(--text-dim); background: rgba(255,255,255,0.05); border: 1px solid var(--stroke); }
 .head-badge svg { color: var(--gold); }
 
-/* ---------------- 商店搜索 ---------------- */
+/* Store search */
 .search-wrap { margin-bottom: 26px; }
 .search-box {
   display: flex; align-items: center; gap: 13px; height: 58px; padding: 0 18px; border-radius: 18px;
@@ -317,13 +311,13 @@ input, select { outline: none; color: inherit; }
 .trending > span { font-size: 11.5px; color: var(--text); font-weight: 600; margin-right: 2px; }
 .trending button { padding: 6px 13px; border-radius: 16px; font-size: 11.5px; font-weight: 600; color: #2a3444; background: rgba(255,255,255,0.72); border: 1px solid var(--stroke); transition: all 0.2s var(--ease); }
 .trending button:hover { color: var(--text); background: rgba(255,255,255,0.85); border-color: rgba(120,135,160,0.35); transform: translateY(-1px); }
-/* 探索胶囊：封面缩略 + 名称 + 来源标签 */
+/* Discovery chips */
 .trending .discover-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 4px; max-width: 230px; }
 .trending .discover-chip img { width: 24px; height: 24px; border-radius: 7px; object-fit: cover; flex-shrink: 0; background: rgba(255,255,255,0.6); }
 .trending .discover-chip .discover-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .trending .discover-chip em { font-style: normal; font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 8px; color: #2a3444; background: rgba(120,135,160,0.16); flex-shrink: 0; }
 
-/* ---------------- 游戏卡片 ---------------- */
+/* Game cards */
 .results-area { min-height: 300px; }
 .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(224px, 1fr)); gap: 18px; }
 .game-card { border-radius: var(--radius); overflow: hidden; text-align: left; transition: transform 0.28s var(--ease), box-shadow 0.28s, border-color 0.28s; position: relative; display: flex; flex-direction: column; }
@@ -336,7 +330,7 @@ input, select { outline: none; color: inherit; }
 .game-card:hover .card-cover > img { transform: scale(1.04); filter: brightness(1.06); }
 .card-cover-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(8,10,16,0.5)); }
 .cover-fallback { width: 100%; height: 100%; display: grid; place-items: center; color: var(--text-faint); background: linear-gradient(140deg, #1b2030, #10131c); }
-/* 小黑盒风格折扣角标：封面右上角斜切色块 */
+
 .discount-corner {
   position: absolute; top: 0; right: 0; z-index: 4;
   width: 66px; height: 66px; overflow: hidden; pointer-events: none;
@@ -375,7 +369,7 @@ input, select { outline: none; color: inherit; }
 .empty-state.welcome .empty-emoji { animation: bob 3s ease-in-out infinite; }
 @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
-/* ---------------- 详情 ---------------- */
+/* Game details */
 .detail-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(60,68,84,0.3); backdrop-filter: blur(10px); animation: fadeIn 0.25s ease; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .detail-panel { position: relative; width: min(760px, 90vw); height: min(88vh, 820px); border-radius: 24px; overflow: hidden; animation: panelIn 0.35s var(--ease); display: flex; flex-direction: column; }
@@ -431,11 +425,11 @@ input, select { outline: none; color: inherit; }
 .lightbox img { max-width: 90vw; max-height: 88vh; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.8); }
 .lightbox > button { position: absolute; top: 24px; right: 24px; color: #fff; }
 
-/* ---------------- 主按钮 ---------------- */
+/* Primary button */
 .primary-btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 12px; font-size: 12.5px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #5b6678, #444e5e); box-shadow: 0 8px 22px rgba(70,80,100,0.24), inset 0 1px 0 rgba(255,255,255,0.2); transition: all 0.2s var(--ease); }
 .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(70,80,100,0.32), inset 0 1px 0 rgba(255,255,255,0.25); }
 
-/* ---------------- 设置 ---------------- */
+/* Settings */
 .settings-scroll { max-width: 720px; display: flex; flex-direction: column; gap: 18px; padding-bottom: 30px; }
 .settings-view.embedded .settings-scroll { padding-bottom: 34px; }
 .settings-section { border-radius: var(--radius); padding: 24px 26px; }
@@ -468,7 +462,7 @@ input, select { outline: none; color: inherit; }
 .save-bar { display: flex; align-items: center; gap: 14px; }
 .save-hint { font-size: 11px; color: var(--text-faint); }
 
-/* 启动画面 */
+/* Splash screen */
 .boot-screen { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
 .boot-logo {
   width: 96px; height: 96px; border-radius: 22px; display: block;
@@ -479,9 +473,7 @@ input, select { outline: none; color: inherit; }
 .boot-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .boot-spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
 
-/* ============================================================
-   愿望单
-   ============================================================ */
+/* Wishlist */
 .head-actions { display: flex; align-items: center; gap: 10px; }
 .wishlist-toggle {
   display: inline-flex; align-items: center; gap: 7px;
@@ -500,7 +492,7 @@ input, select { outline: none; color: inherit; }
 .theme-geek .wishlist-toggle svg { color: #1a3f8c; }
 .theme-geek .wish-count { background: #1a3f8c; }
 
-/* 卡片心愿按钮：封面左上角，与折扣角标(右上)对称 */
+/* Card wishlist action */
 .card-wish {
   position: absolute; top: 9px; left: 9px; z-index: 5;
   width: 32px; height: 32px; border-radius: 9px;
@@ -515,7 +507,7 @@ input, select { outline: none; color: inherit; }
 .theme-geek .card-wish.active { color: #9fc4ff; background: rgba(16,26,46,0.88); border-color: rgba(143,184,255,0.72); }
 .theme-geek .card-wish:hover { background: rgba(26,63,140,0.5); border-color: rgba(143,184,255,0.75); }
 
-/* 愿望单视图内卡片的删除按钮：封面左下角 */
+/* Wishlist card removal action */
 .card-remove {
   position: absolute; bottom: 9px; right: 9px; z-index: 5;
   width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; cursor: pointer;
@@ -546,7 +538,7 @@ input, select { outline: none; color: inherit; }
 .wishlist-filter.active svg { color: #1a3f8c; }
 .theme-geek .wishlist-official:hover, .theme-geek .wishlist-go-search, .theme-geek .wishlist-filter:hover { color: #1a3f8c; border-color: rgba(26,63,140,0.45); }
 
-/* 详情页愿望单操作组 */
+/* Detail wishlist actions */
 .detail-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
 .detail-wish, .detail-wish-sync {
   display: inline-flex; align-items: center; gap: 6px;
