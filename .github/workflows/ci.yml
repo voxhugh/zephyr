@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+    branches:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Full validation and Windows release build
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check Electron CommonJS syntax
+        shell: pwsh
+        run: |
+          Get-ChildItem electron -Recurse -Filter *.cjs | ForEach-Object {
+            node --check $_.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Test Electron IPC validation
+        run: node --test electron/test/*.test.cjs
+
+      - name: Build renderer
+        run: npm run build:release
+
+      - name: Build Windows NSIS installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win --x64 --publish never
+
+      - name: Verify packaged shared resources
+        shell: pwsh
+        run: |
+          $archive = 'release/win-unpacked/resources/app.asar'
+          if (-not (Test-Path $archive)) { throw "Application archive not found: $archive" }
+          $installer = Get-ChildItem 'release' -Filter '*.exe' | Select-Object -First 1
+          if (-not $installer) { throw 'Windows NSIS installer was not generated' }
+          Write-Host "Verified installer: $($installer.Name) ($($installer.Length) bytes)"
+          node -e "const asar = require('@electron/asar'); (async () => { const files = await asar.listPackage('release/win-unpacked/resources/app.asar'); const normalized = files.map(file => { let path = file.split(String.fromCharCode(92)).join('/'); while (path.startsWith('/')) path = path.slice(1); return path; }); console.log(normalized.filter(file => file.includes('steam-resources'))); const target = normalized.includes('shared/steam-resources.json'); if (!target) throw new Error('shared/steam-resources.json is missing from app.asar'); console.log('Verified shared/steam-resources.json in app.asar'); })().catch(error => { console.error(error); process.exit(1); })"

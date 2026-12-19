@@ -1,0 +1,65 @@
+/** Pure parsing helpers for Steam search-page HTML. */
+/** Parse localized price text into minor units. */
+function formattedToCents(text, currency, zeroDecimalCurrencies) {
+  if (!text) return 0
+  const m = text.replace(/,/g, '').match(/[\d.]+/)
+  if (!m) return 0
+  const num = parseFloat(m[0])
+  if (isNaN(num)) return 0
+  return zeroDecimalCurrencies.has(currency) ? Math.round(num) : Math.round(num * 100)
+}
+
+/** Parse localized Steam search results and prices. Review scores come from the detail metadata endpoint. */
+function parseSearchHtml(html, currency, zeroDecimalCurrencies) {
+  const items = []
+  if (!html) return items
+  const anchors = html.split(/<a\s/).slice(1)
+  for (const row of anchors) {
+    if (!/class="search_result_row/.test(row)) continue
+    const appidM = row.match(/data-ds-appid="(\d+)"/)
+    if (!appidM) continue
+    const appid = parseInt(appidM[1], 10)
+
+    const nameM = row.match(/class="title[^"]*"[^>]*>([\s\S]*?)<\/span>/)
+    const name = nameM ? decodeEntities(nameM[1].replace(/<[^>]+>/g, '').trim()) : ''
+    if (!name) continue
+
+    const imgM = row.match(/<div class="search_capsule">\s*<img[^>]*src="([^"]+)"/)
+    const image = imgM ? imgM[1].replace(/&amp;/g, '&') : ''
+
+    const dbM = row.match(/<div class="discount_block[^"]*"[^>]*data-discount="(\d+)"/)
+    const discount = dbM ? parseInt(dbM[1], 10) || 0 : 0
+    const origM = row.match(/class="discount_original_price">([^<]+)</)
+    const finalM = row.match(/class="discount_final_price">([^<]+)</)
+    const finalTxt = finalM ? finalM[1].trim() : ''
+    const origTxt = origM ? origM[1].trim() : ''
+    let initial = 0, final = 0
+    if (finalTxt && !/free|免费/i.test(finalTxt)) {
+      final = formattedToCents(finalTxt, currency, zeroDecimalCurrencies)
+      initial = origTxt ? formattedToCents(origTxt, currency, zeroDecimalCurrencies) : final
+    }
+    const isFree = /free|免费/i.test(finalTxt)
+    const price = (final || initial || isFree)
+      ? { currency, initial, final, discount, initialFormatted: origTxt, finalFormatted: finalTxt }
+      : null
+
+    const platforms = {
+      windows: /platform_img win/.test(row),
+      mac: /platform_img mac/.test(row),
+      linux: /platform_img linux/.test(row),
+    }
+
+    items.push({ appid, name, price, image, percent: null, platforms })
+  }
+  return items
+}
+
+/** Decode common HTML entities. */
+function decodeEntities(s) {
+  return String(s)
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(parseInt(n, 10)))
+}
+
+module.exports = { formattedToCents, parseSearchHtml, decodeEntities }

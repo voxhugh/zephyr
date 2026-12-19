@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   Settings2, UserRound, Globe2, Wifi, Check, Loader2,
 } from 'lucide-react'
-import type { Settings, DetectedAccount } from '../types'
+import type { Settings, DetectedAccount } from '../../types'
 
 interface Props {
   settings: Settings
@@ -13,17 +13,27 @@ interface Props {
 export function SettingsView({ settings, onSave, embedded = false }: Props) {
   const [form, setForm] = useState<Settings>(settings)
   const [saved, setSaved] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [detected, setDetected] = useState<DetectedAccount[]>([])
   const [detecting, setDetecting] = useState(false)
 
   useEffect(() => { setForm(settings) }, [settings])
 
   useEffect(() => {
+    let active = true
     setDetecting(true)
-    window.steamVault.detectSteamId().then((res) => {
-      if (res.ok && res.data) setDetected(res.data)
-      setDetecting(false)
-    })
+    window.steamVault.detectSteamId()
+      .then((res) => {
+        if (active && res.ok && res.data) setDetected(res.data)
+      })
+      .catch(() => {
+        if (active) setDetected([])
+      })
+      .finally(() => {
+        if (active) setDetecting(false)
+      })
+    return () => { active = false }
   }, [])
 
   const update = <K extends keyof Settings>(key: K, value: Settings[K]) => {
@@ -32,9 +42,19 @@ export function SettingsView({ settings, onSave, embedded = false }: Props) {
   }
 
   const save = async () => {
-    await onSave(form)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
+    if (saving) return
+    setSaving(true)
+    setSaveError('')
+    try {
+      await onSave(form)
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    } catch (error) {
+      setSaved(false)
+      setSaveError(error instanceof Error ? error.message : '保存设置失败')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -50,7 +70,6 @@ export function SettingsView({ settings, onSave, embedded = false }: Props) {
 
       <div className="settings-scroll">
         {embedded && <h2 className="settings-title">设置</h2>}
-        {/* 账号 */}
         <section className="settings-section glass">
           <div className="section-head"><UserRound size={18} /><div><h2>愿望单账号</h2><p>读取公开愿望单</p></div></div>
 
@@ -83,7 +102,6 @@ export function SettingsView({ settings, onSave, embedded = false }: Props) {
           </div>
         </section>
 
-        {/* 网络 */}
         <section className="settings-section glass">
           <div className="section-head"><Wifi size={18} /><div><h2>网络与区域</h2><p>代理与价格区域</p></div></div>
 
@@ -146,10 +164,10 @@ export function SettingsView({ settings, onSave, embedded = false }: Props) {
         </section>
 
         <div className="save-bar">
-          <button className="primary-btn" onClick={save}>
-            {saved ? <><Check size={16} /> 已保存</> : '保存设置'}
+          <button className="primary-btn" onClick={save} disabled={saving}>
+            {saving ? '保存中…' : saved ? <><Check size={16} /> 已保存</> : '保存设置'}
           </button>
-          <span className="save-hint">代理设置即时生效</span>
+          <span className="save-hint">{saveError || '代理设置即时生效'}</span>
         </div>
       </div>
     </div>
