@@ -1,16 +1,40 @@
 /** Pure parsers for Steam store HTML and wishlist SSR payloads. */
+/** Extract review summary from a localized tooltip. */
+function reviewMatchFromTooltip(text) {
+  if (!text) return null
+  // English: "89% of the 409,353 user reviews in your language are positive"
+  let m = text.match(/(\d+)%\s+of\s+the\s+([\d,]+)\s+user reviews/i)
+  if (m) return { percent: parseInt(m[1], 10), total: parseInt(m[2].replace(/,/g, ''), 10) }
+  // Simplified Chinese: "205,855 篇用户评测中有 80% 为好评"
+  m = text.match(/([\d,]+)\s*篇用户评测中有\s*(\d+)%\s*为好评/)
+  if (m) return { percent: parseInt(m[2], 10), total: parseInt(m[1].replace(/,/g, ''), 10) }
+  return null
+}
+
 /** Parse review scores and totals from store HTML. */
 function parseReviews(html) {
   if (!html) return null
   let percent = null
   let total = 0
-  // The page includes separate tooltips for different review scopes.
+  // Each summary row carries a tooltip for one review scope (30 days / language / all).
   // Use the largest total to select the all-language summary.
-  const re = /(\d+)%\s+of\s+the\s+([\d,]+)\s+user reviews/gi
-  let m, best = 0
-  while ((m = re.exec(html))) {
-    const n = parseInt(m[2].replace(/,/g, ''), 10)
-    if (n > best) { best = n; percent = parseInt(m[1], 10); total = n }
+  const tooltipRe = /data-tooltip-html="([^"]*)"/gi
+  let tm
+  while ((tm = tooltipRe.exec(html))) {
+    const match = reviewMatchFromTooltip(tm[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'))
+    if (match && match.total > total) {
+      total = match.total
+      percent = match.percent
+    }
+  }
+  // Bare tooltip text without a data attribute (older pages / snippets).
+  if (total === 0) {
+    const re = /(\d+)%\s+of\s+the\s+([\d,]+)\s+user reviews/gi
+    let m, best = 0
+    while ((m = re.exec(html))) {
+      const n = parseInt(m[2].replace(/,/g, ''), 10)
+      if (n > best) { best = n; percent = parseInt(m[1], 10); total = n }
+    }
   }
   // Use the first available review label.
   const descMatch = html.match(/game_review_summary[^>]*>\s*([^<]+)</i)
@@ -97,4 +121,4 @@ function parseSsrStoreItems(html, cc, currencyByRegion, headerImage) {
 }
 
 
-module.exports = { parseReviews, parseUserTags, parseSsrStoreItems }
+module.exports = { parseReviews, parseUserTags, parseSsrStoreItems, reviewMatchFromTooltip }

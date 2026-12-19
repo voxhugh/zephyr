@@ -93,9 +93,13 @@ function registerIpcHandlers({ ipcMain, shell, steam, getSettings, saveSettings,
     if (typeof includeMedia !== 'undefined' && typeof includeMedia !== 'boolean') throw new Error('Invalid media flag')
     return steam.getAppDetails(requireAppId(appid), settings.cc, settings.lang, !!includeMedia)
   })
-  handle('get-store-meta', (appid) => {
+  handle('get-store-reviews', (appid) => {
     const settings = getSettings()
-    return steam.getStoreMeta(requireAppId(appid), settings.cc, settings.lang)
+    return steam.getStoreReviews(requireAppId(appid), settings.cc, settings.lang)
+  })
+  handle('get-user-tags', (appid) => {
+    const settings = getSettings()
+    return steam.getUserTags(requireAppId(appid), settings.cc, settings.lang)
   })
   handle('get-exchange-rates', () => steam.getExchangeRates())
   handle('get-discover', (cc, lang) => {

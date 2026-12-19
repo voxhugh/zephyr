@@ -3,8 +3,13 @@ function createStoreMetaService({
   endpoints, appConfig, cacheConfig, networkConfig, getJSON, getText,
   parseReviews, parseUserTags, getFresh, setBounded,
 }) {
-  const metaCache = new Map()
-  const metaInFlight = new Map()
+  const reviewsCache = new Map()
+  const reviewsInFlight = new Map()
+  const tagsCache = new Map()
+  const tagsInFlight = new Map()
+  const htmlCache = new Map()
+  const htmlInFlight = new Map()
+  let apiDisabledUntil = 0
 
   async function fetchStoreHtml(appid, cc = 'CN', lang = 'english', options = {}) {
     const ccs = [cc, ...appConfig.STORE_REGION_FALLBACK].filter((value, index, all) => value && all.indexOf(value) === index)
@@ -23,71 +28,119 @@ function createStoreMetaService({
     throw lastError || new Error('商店页全部区域均不可用')
   }
 
-  /** Prefer the review summary API; HTML parsing is a bounded fallback. */
-  async function getStoreMeta(appid, cc = 'CN', lang = 'schinese') {
+  function cachedValue(cache, key, fallbackTtl) {
+    const existing = cache.get(key)
+    return existing ? getFresh(cache, key, existing.ttl || fallbackTtl) : undefined
+  }
+
+  /** Fetch the store page once per app/region/language and share it across consumers. */
+  async function loadPage(appid, cc, lang, options = {}) {
     const key = `${appid}|${cc}|${lang}`
-    const existing = metaCache.get(key)
-    const cached = existing ? getFresh(metaCache, key, existing.ttl || cacheConfig.CACHE_TTL.meta) : undefined
-    if (cached) return cached
-    if (metaInFlight.has(key)) return metaInFlight.get(key)
+    const cached = cachedValue(htmlCache, key, cacheConfig.CACHE_TTL.meta)
+    if (cached !== undefined) return Promise.resolve(cached)
+    if (htmlInFlight.has(key)) return htmlInFlight.get(key)
+    const promise = (async () => {
+      const page = await fetchStoreHtml(appid, cc, lang, options)
+      setBounded(htmlCache, key, { ts: Date.now(), data: page, ttl: cacheConfig.CACHE_TTL.meta }, cacheConfig.CACHE_MAX_ENTRIES)
+      return page
+    })()
+    htmlInFlight.set(key, promise)
+    try { return await promise } finally { htmlInFlight.delete(key) }
+  }
+
+  /** Review summary only. Uses the lightweight API; HTML parsing is a bounded fallback. */
+  async function getStoreReviews(appid, cc = 'CN', lang = 'schinese') {
+    const key = `reviews|${appid}|${cc}|${lang}`
+    const cached = cachedValue(reviewsCache, key, cacheConfig.CACHE_TTL.meta)
+    if (cached !== undefined) return cached
+    if (reviewsInFlight.has(key)) return reviewsInFlight.get(key)
 
     const promise = (async () => {
-      const reviewUrl = endpoints.urls.appreviews(appid, cc)
-      const fallbackOptions = {
-        maxRegions: 1,
-        retries: 0,
-        timeoutMs: networkConfig.STORE_META_TIMEOUT_MS,
-      }
-      const [reviewResult, htmlResult] = await Promise.allSettled([
-        getJSON(reviewUrl, { retries: 0, timeoutMs: networkConfig.STORE_META_TIMEOUT_MS }),
-        fetchStoreHtml(appid, cc, lang, fallbackOptions),
-      ])
+      const fallbackOptions = { maxRegions: 1, retries: 0, timeoutMs: networkConfig.STORE_META_TIMEOUT_MS }
 
-      let reviews = null
-      if (reviewResult.status === 'fulfilled') {
-        const summary = reviewResult.value && reviewResult.value.query_summary
-        if (summary) {
-          const positive = summary.total_positive || 0
-          const negative = summary.total_negative || 0
-          const total = positive + negative
-          reviews = {
-            reviewScoreDesc: summary.review_score_desc || '',
-            totalPositive: positive,
-            totalNegative: negative,
-            totalReviews: total,
-            percent: total > 0 ? Math.round((positive / total) * 100) : null,
+      // Start both channels at once. A failing API must never add latency to the HTML path.
+      const apiTask = (async () => {
+        if (Date.now() >= apiDisabledUntil) {
+          try {
+            const result = await getJSON(endpoints.urls.appreviews(appid, cc), {
+              retries: 0, timeoutMs: networkConfig.STORE_META_TIMEOUT_MS,
+            })
+            const summary = result && result.query_summary
+            if (summary) {
+              const positive = summary.total_positive || 0
+              const negative = summary.total_negative || 0
+              const total = positive + negative
+              return {
+                reviewScoreDesc: summary.review_score_desc || '',
+                totalPositive: positive,
+                totalNegative: negative,
+                totalReviews: total,
+                percent: total > 0 ? Math.round((positive / total) * 100) : null,
+              }
+            }
+          } catch {
+            // The endpoint redirects to the storefront in some regions; stop retrying it briefly.
+            apiDisabledUntil = Date.now() + cacheConfig.CACHE_TTL.metaFailure
           }
         }
-      }
+        return null
+      })()
 
-      let tags = []
-      let html = ''
-      if (htmlResult.status === 'fulfilled') {
-        html = htmlResult.value.html
-        tags = parseUserTags(html)
-      }
+      const htmlTask = (async () => {
+        try {
+          const { html } = await loadPage(appid, cc, lang, fallbackOptions)
+          return html ? parseReviews(html) : null
+        } catch {
+          return null
+        }
+      })()
 
-      if ((!reviews || reviews.percent === null) && html) reviews = parseReviews(html)
+      const [apiReviews, htmlReviews] = await Promise.all([apiTask, htmlTask])
+      let reviews = apiReviews || htmlReviews
+
       if ((!reviews || reviews.percent === null) && lang !== 'english') {
         try {
-          const { html: englishHtml } = await fetchStoreHtml(appid, cc, 'english', fallbackOptions)
-          const englishReviews = parseReviews(englishHtml)
+          const { html } = await loadPage(appid, cc, 'english', fallbackOptions)
+          const englishReviews = parseReviews(html)
           if (englishReviews && (englishReviews.totalReviews >= (reviews?.totalReviews || 0))) reviews = englishReviews
         } catch {}
       }
 
-      const result = { reviews, tags }
-      const hasReviewData = !!reviews && (reviews.percent !== null || reviews.totalReviews > 0)
-      const ttl = hasReviewData ? cacheConfig.CACHE_TTL.meta : cacheConfig.CACHE_TTL.metaFailure
-      setBounded(metaCache, key, { ts: Date.now(), data: result, ttl }, cacheConfig.CACHE_MAX_ENTRIES)
-      return result
+      const hasData = !!reviews && (reviews.percent !== null || reviews.totalReviews > 0)
+      const ttl = hasData ? cacheConfig.CACHE_TTL.meta : cacheConfig.CACHE_TTL.metaFailure
+      setBounded(reviewsCache, key, { ts: Date.now(), data: reviews, ttl }, cacheConfig.CACHE_MAX_ENTRIES)
+      return reviews
     })()
 
-    metaInFlight.set(key, promise)
-    try { return await promise } finally { metaInFlight.delete(key) }
+    reviewsInFlight.set(key, promise)
+    try { return await promise } finally { reviewsInFlight.delete(key) }
   }
 
-  return { fetchStoreHtml, getStoreMeta }
+  /** User tags from the store page. Independent from reviews so it never blocks them. */
+  async function getUserTags(appid, cc = 'CN', lang = 'schinese') {
+    const key = `tags|${appid}|${cc}|${lang}`
+    const cached = cachedValue(tagsCache, key, cacheConfig.CACHE_TTL.meta)
+    if (cached !== undefined) return cached
+    if (tagsInFlight.has(key)) return tagsInFlight.get(key)
+
+    const promise = (async () => {
+      let tags = []
+      try {
+        const { html } = await loadPage(appid, cc, lang, {
+          maxRegions: 1, retries: 0, timeoutMs: networkConfig.STORE_META_TIMEOUT_MS,
+        })
+        if (html) tags = parseUserTags(html)
+      } catch {}
+      const ttl = tags.length > 0 ? cacheConfig.CACHE_TTL.meta : cacheConfig.CACHE_TTL.metaFailure
+      setBounded(tagsCache, key, { ts: Date.now(), data: tags, ttl }, cacheConfig.CACHE_MAX_ENTRIES)
+      return tags
+    })()
+
+    tagsInFlight.set(key, promise)
+    try { return await promise } finally { tagsInFlight.delete(key) }
+  }
+
+  return { fetchStoreHtml, getStoreReviews, getUserTags }
 }
 
 module.exports = { createStoreMetaService }

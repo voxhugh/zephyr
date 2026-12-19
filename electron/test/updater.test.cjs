@@ -35,10 +35,12 @@ test('checks for updates and downloads only after an explicit request', async ()
   assert.equal(service.getStatus().state, 'installing')
 })
 
-test('automatic checks can be disabled and re-enabled', () => {
+test('startup check is scheduled once when enabled and skipped when disabled', () => {
   const { timers, service } = harness()
   service.start()
-  assert.equal(timers.scheduled.length, 2)
+  assert.equal(timers.scheduled.length, 1)
   service.setEnabled(false)
   assert.equal(timers.scheduled.every(x => x.cleared), true)
+  service.setEnabled(true)
+  assert.equal(timers.scheduled.length, 2)
 })

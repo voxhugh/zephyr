@@ -9,9 +9,7 @@ export function useGameDetails(showMedia: boolean) {
   const [detail, setDetail] = useState<AppDetails | null>(null)
   const [detailSeed, setDetailSeed] = useState<AppDetails | null>(null)
   const [reviews, setReviews] = useState<Reviews | null>(null)
-  const [reviewsLoading, setReviewsLoading] = useState(false)
   const [userTags, setUserTags] = useState<string[]>([])
-  const [detailLoading, setDetailLoading] = useState(false)
   const requestId = useRef(0)
 
   const openDetail = useCallback(async (appid: number, seed?: CardItem, seedHasHeader = false) => {
@@ -20,24 +18,28 @@ export function useGameDetails(showMedia: boolean) {
     setDetailAppid(appid)
     setDetail(null)
     setDetailSeed(seed ? seedToDetails(appid, seed, seedHasHeader) : null)
-    setReviews(null)
-    setReviewsLoading(true)
+    // Search cards already carry the review rate; paint it immediately and refine in the background.
+    setReviews(seed?.percent != null && seed.percent > 0
+      ? { reviewScoreDesc: '', totalPositive: 0, totalNegative: 0, totalReviews: 0, percent: seed.percent }
+      : null)
     setUserTags([])
-    setDetailLoading(true)
 
     const preload = new Image()
     preload.src = urls.headerImage(appid)
 
-    const metaRequest = window.steamVault.getStoreMeta(appid)
-      .then((metaResult) => {
-        if (id !== requestId.current || !metaResult.ok || !metaResult.data) return
-        setReviews(metaResult.data.reviews)
-        setUserTags(metaResult.data.tags)
+    window.steamVault.getStoreReviews(appid)
+      .then((res) => {
+        if (id !== requestId.current || !res.ok || !res.data) return
+        setReviews(res.data)
       })
       .catch(() => {})
-      .finally(() => {
-        if (id === requestId.current) setReviewsLoading(false)
+
+    window.steamVault.getUserTags(appid)
+      .then((res) => {
+        if (id !== requestId.current || !res.ok || !res.data) return
+        setUserTags(res.data)
       })
+      .catch(() => {})
 
     try {
       const detailResult = await window.steamVault.getAppDetails(appid, showMedia)
@@ -48,11 +50,7 @@ export function useGameDetails(showMedia: boolean) {
       }
     } catch {
       // Keep the seed card visible when detail metadata is unavailable.
-    } finally {
-      if (id === requestId.current) setDetailLoading(false)
     }
-
-    await metaRequest
   }, [showMedia])
 
   const closeDetail = useCallback(() => {
@@ -61,18 +59,14 @@ export function useGameDetails(showMedia: boolean) {
     setDetail(null)
     setDetailSeed(null)
     setReviews(null)
-    setReviewsLoading(false)
     setUserTags([])
-    setDetailLoading(false)
   }, [])
 
   return {
     detailAppid,
     detail: detail ?? detailSeed,
     reviews,
-    reviewsLoading,
     userTags,
-    detailLoading,
     openDetail,
     closeDetail,
   }

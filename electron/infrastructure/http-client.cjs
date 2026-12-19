@@ -99,7 +99,8 @@ async function requestOnce(url, options = {}) {
 
 async function requestWithFallback(url, options = {}) {
   const primary = await requestOnce(url, options)
-  if (primary.ok || primary.status === 429) return primary
+  // 429 means throttling and 3xx is a redirect, neither is fixed by switching network.
+  if (primary.ok || primary.status === 429 || (primary.status >= 300 && primary.status < 400)) return primary
   const alternate = await requestOnce(url, { ...options, retries: 0, useAlt: true })
   return alternate.ok ? alternate : { ...alternate, err: alternate.err || primary.err }
 }
