@@ -1,6 +1,9 @@
+const { projectHomeUrl: PROJECT_HOME_URL } = require('../../shared/project-resources.json')
+
 const ALLOWED_LANGUAGES = new Set(['schinese', 'english', 'tchinese', 'japanese'])
 const ALLOWED_CURRENCIES = new Set(['AUTO', 'CNY', 'HKD', 'USD', 'TWD', 'JPY', 'GBP', 'EUR', 'KRW'])
 const ALLOWED_SETTINGS = new Set(['steamId', 'cc', 'lang', 'targetCurrency', 'proxy', 'customProxy', 'showMedia', 'autoCheckUpdates', 'theme'])
+const PROJECT_HOME = new URL(PROJECT_HOME_URL)
 
 function requireAppId(value) {
   const appid = Number(value)
@@ -49,10 +52,14 @@ function validateSettingsPatch(patch, current) {
 function validateExternalUrl(value) {
   let url
   try { url = new URL(value) } catch { throw new Error('Invalid external URL') }
-  const allowedPath = url.pathname === '/wishlist/' || /^\/app\/\d+\/?$/.test(url.pathname)
-  if (url.protocol !== 'https:' || url.hostname !== 'store.steampowered.com' || url.username || url.password || !allowedPath) {
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
     throw new Error('External URL is not allowed')
   }
+  const steamPath = url.pathname === '/wishlist/' || /^\/app\/\d+\/?$/.test(url.pathname)
+  const steamStore = url.hostname === 'store.steampowered.com' && steamPath
+  const projectHome = url.hostname === PROJECT_HOME.hostname
+    && url.pathname.replace(/\/$/, '') === PROJECT_HOME.pathname.replace(/\/$/, '')
+  if (!steamStore && !projectHome) throw new Error('External URL is not allowed')
   return url.toString()
 }
 

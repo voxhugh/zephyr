@@ -157,7 +157,9 @@ input, select { outline: none; color: inherit; }
   background: transparent;
 }
 .topbar-brand { display: flex; align-items: center; gap: 11px; flex-shrink: 0; }
-.topbar-brand .brand-logo { width: 38px; height: 38px; border-radius: 11px; }
+button.brand-link { padding: 0; border: 0; background: none; cursor: pointer; }
+button.brand-link:hover .brand-logo { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(30, 40, 60, 0.28); }
+.topbar-brand .brand-logo { width: 38px; height: 38px; border-radius: 11px; transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease); }
 .topbar-brand .brand-logo img { width: 100%; height: 100%; }
 .topbar-brand .brand-text strong { font-size: 14px; }
 .topbar-brand .brand-text span { font-size: 11px; color: var(--text-dim); font-weight: 500; }

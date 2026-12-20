@@ -16,18 +16,22 @@ function parseReviews(html) {
   if (!html) return null
   let percent = null
   let total = 0
-  // Each summary row carries a tooltip for one review scope (30 days / language / all).
-  // Use the largest total to select the all-language summary.
-  const tooltipRe = /data-tooltip-html="([^"]*)"/gi
-  let tm
-  while ((tm = tooltipRe.exec(html))) {
-    const match = reviewMatchFromTooltip(tm[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'))
+  // Only the game's own summary rows carry authoritative review tooltips.
+  // Scanning every data-tooltip-html on the page also picks up recommendation
+  // carousels for other apps; their much larger totals can overwrite this game's
+  // rate with a foreign one (e.g. a 2,119-review title showing a 840,743-review rate).
+  const rowRe = /<[^>]*\buser_reviews_summary_row\b[^>]*>/gi
+  let rm
+  while ((rm = rowRe.exec(html))) {
+    const tip = rm[0].match(/data-tooltip-html="([^"]*)"/i)
+    if (!tip) continue
+    const match = reviewMatchFromTooltip(tip[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'))
     if (match && match.total > total) {
       total = match.total
       percent = match.percent
     }
   }
-  // Bare tooltip text without a data attribute (older pages / snippets).
+  // Fallback for snippets that carry a summary row but no data attribute.
   if (total === 0) {
     const re = /(\d+)%\s+of\s+the\s+([\d,]+)\s+user reviews/gi
     let m, best = 0

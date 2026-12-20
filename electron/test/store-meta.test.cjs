@@ -13,7 +13,9 @@ function makeService({ getJSON, getText, parseReviews = () => null, parseUserTag
   })
 }
 
-const html = `<html>${'x'.repeat(9000)}</html>`
+const appLinks = [123, 456, 789].map((id) => `<a href="/app/${id}/">game</a>`).join('')
+const html = `<html>${'x'.repeat(9000)}${appLinks}</html>`
+const otherAppHtml = `<html>${'x'.repeat(9000)}<a href="/app/999/">other game</a></html>`
 
 test('reviews prefer the API result when it succeeds', async () => {
   let htmlCalls = 0
@@ -64,6 +66,20 @@ test('a failing API is short-circuited and parsed from the store page', async ()
   assert.equal(second.percent, 80)
   assert.equal(reviewCalls, 1)
   assert.equal(htmlCalls, 2)
+})
+
+test('storefront redirects without the target app are rejected', async () => {
+  // Age-gate/region blocks return a valid-looking homepage full of other games'
+  // review data. Those pages must not be parsed as this game's review summary.
+  let parsed = 0
+  const service = makeService({
+    getJSON: async () => { throw new Error('unavailable') },
+    getText: async () => otherAppHtml,
+    parseReviews: () => { parsed++; return { percent: 60, totalReviews: 2840743 } },
+  })
+  const reviews = await service.getStoreReviews(123, 'CN', 'schinese')
+  assert.equal(reviews, null)
+  assert.equal(parsed, 0)
 })
 
 test('reviews and tags share one store page request', async () => {
