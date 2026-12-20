@@ -35,8 +35,8 @@ const { fetchStoreHtml, getStoreReviews, getUserTags } = createStoreMetaService(
   getJSON, getText, parseReviews, parseUserTags, getFresh, setBounded,
 })
 const { getWishlist } = createWishlistService({
-  endpoints, cacheConfig, networkConfig, getJSON, getText, parseSsrStoreItems,
-  currencyByRegion: CC_CURRENCY, getFresh, setBounded, runInFlight,
+  endpoints, cacheConfig, networkConfig, getText, getAppDetails,
+  parseSsrStoreItems, getFresh, setBounded, runInFlight,
 })
 const { getDiscover } = createDiscoverService({
   endpoints, cacheConfig, getJSON, parseSearchHtml,
