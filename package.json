@@ -1,6 +1,6 @@
 {
   "name": "zephyr",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "private": true,
   "type": "module",
   "description": "Zephyr 一搜即达 — 极速 Steam 商店检索桌面应用",
