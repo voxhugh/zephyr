@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { parseReviews } = require('../parsers/store.parser.cjs')
+const { parseReviews, parseSsrStoreItems } = require('../parsers/store.parser.cjs')
 
 const page = (tooltip) => `<html><body>
   <a class="user_reviews_summary_row" data-tooltip-html="${tooltip}">summary</a>
@@ -43,4 +43,22 @@ test('ignores review tooltips from recommendation carousels', () => {
 
 test('returns null when no review data is present', () => {
   assert.equal(parseReviews('<html><body>no reviews</body></html>'), null)
+})
+
+test('wishlist SSR entries carry names and images but never prices', () => {
+  // SSR best_purchase_option prices follow the response region, so they must not
+  // reach the card. Prices are resolved from appdetails with the configured region.
+  const data = {
+    appid: 1947910,
+    name: 'OPUS',
+    best_purchase_option: {
+      final_price_in_cents: '10920',
+      formatted_final_price: 'HK$ 109.20',
+    },
+  }
+  const html = `<script>{"state":{"data":${JSON.stringify(data)}},"queryKey":["StoreItem","app_1947910","default_info"]}</script>`
+  const map = parseSsrStoreItems(html, (appid) => `img/${appid}`)
+  assert.equal(map['1947910'].name, 'OPUS')
+  assert.equal(map['1947910'].image, 'img/1947910')
+  assert.equal(map['1947910'].price, null)
 })

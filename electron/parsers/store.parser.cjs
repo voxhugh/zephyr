@@ -76,8 +76,8 @@ function parseUserTags(html) {
 }
 
 
-/** Extract embedded StoreItem data from wishlist SSR cache to reuse names and prices. */
-function parseSsrStoreItems(html, cc, currencyByRegion, headerImage) {
+/** Extract names and images from the wishlist SSR cache. Prices come from appdetails. */
+function parseSsrStoreItems(html, headerImage) {
   const map = {}
   const pat = /"queryKey":\["StoreItem","app_(\d+)"/g
   let m
@@ -103,19 +103,11 @@ function parseSsrStoreItems(html, cc, currencyByRegion, headerImage) {
       const state = JSON.parse(html.slice(s, end + 1))
       const d = state && state.data
       if (!d || !d.name) continue
-      const bo = d.best_purchase_option || {}
-      let discount = 0
-      const ads = bo.active_discounts || []
-      if (ads.length) discount = Number(ads[0].discount_pct || ads[0].discount_percent || 0) || 0
-      const img = headerImage(appid)
       map[appid] = {
         appid: Number(appid),
         name: d.name,
-        image: img,
-        price: bo.formatted_final_price
-          ? { currency: currencyByRegion[cc] || 'USD', initial: 0, final: 0, discount,
-              initialFormatted: bo.formatted_original_price || '', finalFormatted: bo.formatted_final_price }
-          : null,
+        image: headerImage(appid),
+        price: null,
         percent: null,
         platforms: {},
       }

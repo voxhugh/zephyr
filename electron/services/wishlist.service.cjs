@@ -12,13 +12,13 @@ function mapLimit(items, limit, worker) {
 }
 
 function createWishlistService({
-  endpoints, cacheConfig, networkConfig, getJSON, getText,
-  parseSsrStoreItems, currencyByRegion, getFresh, setBounded, runInFlight,
+  endpoints, cacheConfig, networkConfig, getText, getAppDetails,
+  parseSsrStoreItems, getFresh, setBounded, runInFlight,
 }) {
   const wishlistCache = new Map()
   const wishlistInFlight = new Map()
 
-  /** Enrich wishlist entries individually with bounded concurrency; batch appdetails requests return HTTP 400. */
+  /** Prices come from appdetails with the same region as the detail view. Batch appdetails requests return HTTP 400. */
   async function getWishlist(steamid, cc = 'CN', lang = 'schinese', force = false) {
     if (!steamid) throw new Error('未设置 Steam ID')
     const key = `${steamid}|${cc}|${lang}`
@@ -43,46 +43,33 @@ function createWishlistService({
       const items = arr.map((item) => ({ appid: Number(item.appid), dateAdded: Number(item.date_added) || 0 }))
         .filter((item) => Number.isSafeInteger(item.appid) && item.appid > 0)
 
-      const detailMap = parseSsrStoreItems(unescaped, cc, currencyByRegion, endpoints.urls.headerImage)
-      const missing = items.filter((item) => !detailMap[String(item.appid)])
-      await mapLimit(missing, networkConfig.WISHLIST_DETAIL_CONCURRENCY, async (item) => {
-        const appid = item.appid
-        try {
-          const data = await getJSON(endpoints.urls.appDetails(appid, cc, lang, 'basic,price_overview'))
-          const entry = data && data[String(appid)]
-          if (!entry || !entry.success || !entry.data) return
-          const details = entry.data
-          const priceOverview = details.price_overview
-          detailMap[String(appid)] = {
-            appid,
-            name: details.name || `App ${appid}`,
-            image: details.header_image || endpoints.urls.headerImage(appid),
-            price: priceOverview
-              ? {
-                  currency: priceOverview.currency,
-                  initial: priceOverview.initial,
-                  final: priceOverview.final,
-                  discount: priceOverview.discount_percent,
-                  initialFormatted: priceOverview.initial_formatted,
-                  finalFormatted: priceOverview.final_formatted,
-                }
-              : details.is_free
-                ? { currency: '', initial: 0, final: 0, discount: 0, initialFormatted: '免费', finalFormatted: '免费' }
-                : null,
-            percent: null,
-            platforms: details.platforms || {},
-          }
-        } catch {}
-      })
-
+      // SSR entries carry names and images only; their best_purchase_option prices
+      // are region-specific to the response, so cards must use appdetails instead.
       items.sort((a, b) => b.dateAdded - a.dateAdded)
-      const result = items.map((item) => detailMap[String(item.appid)] || {
-        appid: item.appid,
-        name: `未知游戏 #${item.appid}`,
-        image: endpoints.urls.headerImage(item.appid),
-        price: null,
-        percent: null,
-        platforms: {},
+      const ssrMap = parseSsrStoreItems(unescaped, endpoints.urls.headerImage)
+      const result = await mapLimit(items, networkConfig.WISHLIST_DETAIL_CONCURRENCY, async (item) => {
+        const appid = item.appid
+        const ssr = ssrMap[String(appid)]
+        try {
+          const detail = await getAppDetails(appid, cc, lang, false)
+          return {
+            appid,
+            name: detail.name || ssr?.name || `App ${appid}`,
+            image: detail.headerImage || ssr?.image || endpoints.urls.headerImage(appid),
+            price: detail.price || null,
+            percent: null,
+            platforms: detail.platforms || {},
+          }
+        } catch {
+          return ssr || {
+            appid,
+            name: `未知游戏 #${appid}`,
+            image: endpoints.urls.headerImage(appid),
+            price: null,
+            percent: null,
+            platforms: {},
+          }
+        }
       })
       setBounded(wishlistCache, key, { ts: Date.now(), data: result }, cacheConfig.CACHE_MAX_ENTRIES)
       return result
