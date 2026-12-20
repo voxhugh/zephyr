@@ -59,8 +59,8 @@ export default function App() {
             <button
               className="topbar-brand brand-link"
               onClick={() => window.steamVault.openExternal(urls.projectHome())}
-              title="在 GitHub 上查看项目"
-              aria-label="在 GitHub 上查看项目"
+              title="通官"
+              aria-label="通官"
             >
               <span className="brand-logo"><ZephyrIcon size={30} /></span>
             </button>
