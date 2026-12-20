@@ -11,6 +11,11 @@ function createStoreMetaService({
   const htmlInFlight = new Map()
   let apiDisabledUntil = 0
 
+  /** Guard against age-gate/region redirects that return a valid-looking storefront page. */
+  function mentionsApp(html, appid) {
+    return new RegExp(`(?:app/${appid}(?:[/?#"]|$)|["']appid["']\\s*:\\s*${appid}\\b|data-appid=["']${appid}["']|app_${appid}\\b)`, 'i').test(html)
+  }
+
   async function fetchStoreHtml(appid, cc = 'CN', lang = 'english', options = {}) {
     const ccs = [cc, ...appConfig.STORE_REGION_FALLBACK].filter((value, index, all) => value && all.indexOf(value) === index)
       .slice(0, options.maxRegions ?? Number.MAX_SAFE_INTEGER)
@@ -22,7 +27,10 @@ function createStoreMetaService({
           retries: options.retries ?? 1,
           timeoutMs: options.timeoutMs,
         })
-        if (html && html.length > 8000 && /<\/html>/i.test(html)) return { html, cc: region }
+        // Age gates and region blocks can redirect to the storefront/homepage with a
+        // valid-looking HTML body. Require the requested app to actually be present,
+        // otherwise parser tools may pick up recommendation-carousel data for other games.
+        if (html && html.length > 8000 && /<\/html>/i.test(html) && mentionsApp(html, appid)) return { html, cc: region }
       } catch (error) { lastError = error }
     }
     throw lastError || new Error('商店页全部区域均不可用')
