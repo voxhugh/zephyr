@@ -46,13 +46,26 @@ test('rejects unsafe proxy protocols', () => {
   }, currentSettings))
 })
 
-test('accepts only Steam app and wishlist pages for external navigation', () => {
+test('accepts Steam app and wishlist pages for external navigation', () => {
   assert.equal(validateExternalUrl('https://store.steampowered.com/app/570/'), 'https://store.steampowered.com/app/570/')
   assert.equal(validateExternalUrl('https://store.steampowered.com/wishlist/'), 'https://store.steampowered.com/wishlist/')
   assert.throws(() => validateExternalUrl('https://example.com/'))
   assert.throws(() => validateExternalUrl('https://store.steampowered.com.evil.example/app/570/'))
   assert.throws(() => validateExternalUrl('https://store.steampowered.com/account/'))
   assert.throws(() => validateExternalUrl('javascript:alert(1)'))
+})
+
+test('accepts only the configured project homepage from GitHub', () => {
+  const { projectHomeUrl } = require('../../shared/project-resources.json')
+  assert.equal(validateExternalUrl(projectHomeUrl), projectHomeUrl)
+  assert.equal(validateExternalUrl(`${projectHomeUrl}/`), `${projectHomeUrl}/`)
+  assert.throws(() => validateExternalUrl('https://github.com/other/project'))
+  assert.throws(() => validateExternalUrl('https://github.com.evil.example/voxhugh/zephyr'))
+  assert.throws(() => validateExternalUrl('https://user@github.com/voxhugh/zephyr'))
+  assert.throws(() => validateExternalUrl('http://github.com/voxhugh/zephyr'))
+  assert.throws(() => validateExternalUrl('https://github.com/voxhugh/zephyr/issues'))
+  assert.throws(() => validateExternalUrl('https://github.com/voxhugh/zephyr?tab=readme'))
+  assert.throws(() => validateExternalUrl('https://github.com/voxhugh/zephyr#section'))
 })
 
 test('requires a positive safe Steam app ID', () => {

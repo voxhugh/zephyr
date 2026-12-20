@@ -1,15 +1,18 @@
 /** Shared renderer configuration and external URL builders. */
 import type { DiscoverItem, Settings } from '../types'
 import steamResources from '../../shared/steam-resources.json'
+import projectResources from '../../shared/project-resources.json'
 
 
 const { steamStoreOrigin: STEAM_STORE_ORIGIN, steamCdnOrigin: STEAM_CDN_ORIGIN, steamCapsulePath: STEAM_CAPSULE_PATH } = steamResources
+const { projectHomeUrl: PROJECT_HOME_URL } = projectResources
 
 
 export const urls = {
   storePage: (appid: number | string) => `${STEAM_STORE_ORIGIN}/app/${appid}/`,
   officialWishlist: () => `${STEAM_STORE_ORIGIN}/wishlist/`,
   headerImage: (appid: number | string) => `${STEAM_CDN_ORIGIN}${STEAM_CAPSULE_PATH}/${appid}/header.jpg`,
+  projectHome: () => PROJECT_HOME_URL,
 }
 
 /** Currency display metadata and minor-unit rules. */

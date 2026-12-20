@@ -4,7 +4,7 @@ import { ZephyrIcon } from './shared/components/ZephyrIcon'
 import type { Settings } from './types'
 import { StoreView } from './features/store/StoreView'
 import { SettingsView } from './features/settings/SettingsView'
-import { DEFAULT_SETTINGS } from './lib/config'
+import { DEFAULT_SETTINGS, urls } from './lib/config'
 
 type View = 'search' | 'wishlist'
 
@@ -56,7 +56,14 @@ export default function App() {
       ) : (
         <div className="app-shell">
           <header className="topbar">
-            <div className="topbar-brand"><div className="brand-logo"><ZephyrIcon size={30} /></div></div>
+            <button
+              className="topbar-brand brand-link"
+              onClick={() => window.steamVault.openExternal(urls.projectHome())}
+              title="在 GitHub 上查看项目"
+              aria-label="在 GitHub 上查看项目"
+            >
+              <span className="brand-logo"><ZephyrIcon size={30} /></span>
+            </button>
             <nav className="topbar-nav">
               <button
                 className={`topbar-tab ${view === 'search' ? 'active' : ''}`}
