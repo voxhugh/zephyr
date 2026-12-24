@@ -1,10 +1,14 @@
 /**
- * Zephyr（疾风）品牌标记 — 白底黑块侧脸成品图，全尺寸统一使用。
+ * Zephyr brand mark — transparent by default, opaque variant for the topbar link.
  */
-export function ZephyrIcon({ size = 24, className }: { size?: number; className?: string }) {
+export function ZephyrIcon({ size = 24, src = './favicon.png', className }: {
+  size?: number
+  src?: string
+  className?: string
+}) {
   return (
     <img
-      src="./favicon.png"
+      src={src}
       width={size}
       height={size}
       className={className}
