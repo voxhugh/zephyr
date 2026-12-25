@@ -62,7 +62,7 @@ export default function App() {
               title="通官"
               aria-label="通官"
             >
-              <span className="brand-logo"><ZephyrIcon size={30} src="./brand-opaque.png" /></span>
+              <span className="brand-logo"><ZephyrIcon size={30} src="./brand-q.png" /></span>
             </button>
             <nav className="topbar-nav">
               <button
