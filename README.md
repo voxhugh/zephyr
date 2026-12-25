@@ -3,7 +3,7 @@
 
   <h1>Zephyr</h1>
 
-  <p><strong>发现下一款游戏，从这里开始。</strong></p>
+  <p><strong>下一款游戏，一搜即达。</strong></p>
   <p>轻量、简洁的 Steam 商店搜索工具，让发现下一款游戏更简单。</p>
 
   <p><a href="README.en.md">English</a> · 简体中文</p>
