@@ -1,9 +1,10 @@
-const { app, BrowserWindow, ipcMain, shell, Menu } = require('electron')
+const { app, BrowserWindow, ipcMain, shell, Menu, session } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
 const { execFileSync } = require('node:child_process')
 const steam = require('./steam-api.cjs')
 const cfg = require('./config.cjs')
+const { createDiskCacheCleaner } = require('./infrastructure/disk-cache.cjs')
 const { createSettingsStore } = require('./settings/settings-store.cjs')
 const { createSteamAccountDetector } = require('./steam/account-detector.cjs')
 const { getSteamInstallRoots } = require('./steam/install-paths.cjs')
@@ -13,6 +14,7 @@ const { autoUpdater } = require('electron-updater')
 const { createUpdateService } = require('./updater/update-service.cjs')
 
 app.setName('Zephyr')
+app.commandLine.appendSwitch('disk-cache-size', String(cfg.DISK_CACHE_MAX_BYTES))
 
 const settingsStore = createSettingsStore(app, cfg.LEGACY_USERDATA_DIR)
 let settings = settingsStore.load()
@@ -50,7 +52,17 @@ app.whenReady().then(async () => {
     console.error('Failed to apply proxy settings:', error)
   }
   steam.cleanupCaches()
-  const cleanupTimer = setInterval(() => steam.cleanupCaches(), cfg.DISK_CLEANUP_INTERVAL)
+  const cleanupDiskCache = createDiskCacheCleaner({
+    session: session.defaultSession,
+    cachePath: path.join(app.getPath('userData'), 'Cache'),
+    maxBytes: cfg.DISK_CACHE_MAX_BYTES,
+  })
+  const runCleanup = () => {
+    steam.cleanupCaches()
+    return cleanupDiskCache().catch((error) => console.error('Failed to clean disk cache:', error))
+  }
+  await runCleanup()
+  const cleanupTimer = setInterval(runCleanup, cfg.DISK_CLEANUP_INTERVAL)
   if (cleanupTimer.unref) cleanupTimer.unref()
   openMainWindow()
   updateService.start()
