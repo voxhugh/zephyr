@@ -7,7 +7,8 @@ import { useGameDetails } from './hooks/useGameDetails'
 import { GameCard } from './components/GameCard'
 import type { CardItem } from './components/GameCard'
 import { pickBatch } from './utils/discover'
-import { urls, FALLBACK_DISCOVER } from '../../lib/config'
+import { pickWelcomeHint } from './utils/welcomeHint'
+import { urls } from '../../lib/config'
 import { GameDetail } from '../game-detail/GameDetail'
 
 interface Props {
@@ -19,13 +20,18 @@ interface Props {
   showMedia: boolean
   targetCurrency: string
   rates: Record<string, number> | null
+  shortcutDisabled: boolean
 }
 
-export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showMedia, targetCurrency, rates }: Props) {
+export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showMedia, targetCurrency, rates, shortcutDisabled }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [wishDiscountOnly, setWishDiscountOnly] = useState(false)
-  const [discoverPool, setDiscoverPool] = useState<DiscoverItem[]>(FALLBACK_DISCOVER)
+  const [discoverPool, setDiscoverPool] = useState<DiscoverItem[]>([])
+  const [discoverState, setDiscoverState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [discoverDetail, setDiscoverDetail] = useState('')
   const discoverSeed = useRef((Math.random() * 0xffffffff) >>> 0)
+  const discoverRequestId = useRef(0)
+  const [welcomeHint] = useState(() => pickWelcomeHint())
   const { wishlist, wishLoading, loadWishlist } = useWishlist(onWishlistCount)
   const wishIds = useMemo(() => new Set(wishlist.map((w) => w.appid)), [wishlist])
   const discountedWishlist = useMemo(
@@ -34,13 +40,39 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
   )
   const shownWishlist = wishDiscountOnly ? discountedWishlist : wishlist
 
-  useEffect(() => {
-    let alive = true
-    window.steamVault.getDiscover(cc, lang).then((res) => {
-      if (alive && res.ok && res.data && res.data.length) setDiscoverPool(res.data)
-    }).catch(() => {})
-    return () => { alive = false }
+  const loadDiscover = useCallback(async () => {
+    const id = ++discoverRequestId.current
+    setDiscoverState('loading')
+    setDiscoverDetail('')
+    try {
+      const res = await window.steamVault.getDiscover(cc, lang)
+      if (id !== discoverRequestId.current) return
+      if (res.ok && res.data && res.data.length) {
+        setDiscoverPool(res.data)
+        setDiscoverState('ready')
+      } else {
+        setDiscoverPool([])
+        setDiscoverDetail(res.error || '')
+        setDiscoverState('error')
+      }
+    } catch (error) {
+      if (id !== discoverRequestId.current) return
+      setDiscoverPool([])
+      setDiscoverDetail(error instanceof Error ? error.message : '')
+      setDiscoverState('error')
+    }
   }, [cc, lang])
+
+  useEffect(() => {
+    void loadDiscover()
+    return () => { discoverRequestId.current++ }
+  }, [loadDiscover])
+
+  useEffect(() => {
+    const onFocus = () => { if (discoverState === 'error') void loadDiscover() }
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [discoverState, loadDiscover])
 
   const discoverBatch = useMemo(
     () => pickBatch(discoverPool, 7, discoverSeed.current),
@@ -58,6 +90,21 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
   }, [])
 
   const { detailAppid, detail, reviews, userTags, openDetail, closeDetail } = useGameDetails(showMedia)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (shortcutDisabled || e.altKey || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k') return
+      e.preventDefault()
+      if (detailAppid !== null) closeDetail()
+      if (view !== 'search') onViewChange('search')
+      requestAnimationFrame(() => {
+        inputRef.current?.focus()
+        inputRef.current?.select()
+      })
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [shortcutDisabled, detailAppid, closeDetail, view, onViewChange])
 
   const openOfficialWishlist = () => window.steamVault.openExternal(urls.officialWishlist())
 
@@ -77,20 +124,25 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
                 spellCheck={false}
               />
               {loading && <Loader2 size={18} className="spin search-spinner" />}
+              {!query && !loading && <kbd className="search-kbd" title="按 Ctrl K 快速聚焦搜索">Ctrl K</kbd>}
               {query && !loading && <button className="clear-btn" onClick={() => { clearSearch(); inputRef.current?.focus() }}>×</button>}
             </div>
             {!query && (
               <div className="trending">
                 <span>发现</span>
-                {discoverBatch.map((d) => (
+                {discoverState === 'loading' && <span className="discover-status">正在获取…</span>}
+                {discoverState === 'error' && (
+                  <>
+                    <span className="discover-status" title={discoverDetail || undefined}>暂时取不到，检查网络或代理</span>
+                    <button className="discover-retry" onClick={() => void loadDiscover()}>重试</button>
+                  </>
+                )}
+                {discoverState === 'ready' && discoverBatch.map((d) => (
                   <button
                     key={d.appid || d.name}
                     className="discover-chip"
                     title={d.tag ? `${d.tag} · 点击查看详情` : '点击检索'}
-                    onClick={() => {
-                      if (d.appid) openDetail(d.appid, { appid: d.appid, name: d.name, image: d.image, price: null, platforms: {} }, !!d.image)
-                      else { setQuery(d.name); search(d.name) }
-                    }}
+                    onClick={() => openDetail(d.appid, { appid: d.appid, name: d.name, image: d.image, price: null, platforms: {} }, !!d.image)}
                   >
                     {d.image && <img src={d.image} alt="" loading="lazy" />}
                     <span className="discover-name">{d.name}</span>
@@ -102,11 +154,19 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
           </div>
 
           <div className="results-area">
-            {error && <div className="empty-state"><div className="empty-emoji">🔍</div><p>{error}</p></div>}
+            {error && (
+              <div className="empty-state">
+                <div className="empty-emoji">🔍</div>
+                <p title={error.detail || undefined}>{error.message}</p>
+                {error.kind === 'network' && (
+                  <button className="retry-btn" onClick={() => void search(query)}>重试</button>
+                )}
+              </div>
+            )}
             {!searched && !error && (
               <div className="empty-state welcome">
                 <div className="empty-emoji">⌕</div>
-                <p>输入游戏名称开始检索</p>
+                <p>{welcomeHint}</p>
               </div>
             )}
             {items.length > 0 && (

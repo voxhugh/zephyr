@@ -21,7 +21,7 @@ const { createCurrencyService } = require('./services/currency.service.cjs')
 
 const { CC_CURRENCY } = appConfig
 const { searchStore } = createSearchService({
-  endpoints, cacheConfig, currencyByRegion: CC_CURRENCY,
+  endpoints, cacheConfig, currencyByRegion: CC_CURRENCY, networkConfig,
   getJSON, getText,
   parseSearchHtml: (html, currency) => parseSearchHtml(html, currency, reviewMatchFromTooltip),
   getFresh, setBounded, runInFlight,
@@ -39,7 +39,7 @@ const { getWishlist } = createWishlistService({
   parseSsrStoreItems, getFresh, setBounded, runInFlight,
 })
 const { getDiscover } = createDiscoverService({
-  endpoints, cacheConfig, getJSON, parseSearchHtml,
+  endpoints, cacheConfig, networkConfig, getJSON, parseSearchHtml,
   getFresh, setBounded, runInFlight,
 })
 const { getExchangeRates } = createCurrencyService({

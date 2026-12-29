@@ -42,6 +42,7 @@ test('search requests with the same term and locale share one in-flight request'
     endpoints: { urls: { searchPage: () => 'search-url', storeSearch: () => 'fallback-url' } },
     cacheConfig: { CACHE_TTL: { search: 1000 }, CACHE_MAX_ENTRIES: 10 },
     currencyByRegion: { US: 'USD' },
+    networkConfig: { SEARCH_TIMEOUT_MS: 8000 },
     getJSON: async () => { throw new Error('fallback should not run') },
     getText: async () => {
       textCalls++

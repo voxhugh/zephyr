@@ -1,6 +1,6 @@
 /** Steam featured categories and sale discovery service. */
 function createDiscoverService({
-  endpoints, cacheConfig, getJSON, parseSearchHtml,
+  endpoints, cacheConfig, networkConfig, getJSON, parseSearchHtml,
   getFresh, setBounded, runInFlight,
 }) {
   const discoverCache = new Map()
@@ -10,7 +10,9 @@ async function getDiscover(cc = 'CN', lang = 'schinese') {
   const cached = getFresh(discoverCache, key, cacheConfig.CACHE_TTL.discover)
   if (cached) return cached
   return runInFlight(discoverInFlight, key, async () => {
-  const data = await getJSON(endpoints.urls.featuredCategories(cc, lang), { retries: 1 })
+  const data = await getJSON(endpoints.urls.featuredCategories(cc, lang), {
+    retries: 0, timeoutMs: networkConfig.DISCOVER_TIMEOUT_MS,
+  })
   if (!data || data.status !== 1) throw new Error('发现数据不可用')
   const seen = new Set()
   const items = []
@@ -27,7 +29,9 @@ async function getDiscover(cc = 'CN', lang = 'schinese') {
   // Add discounted titles to diversify the pool; failures do not affect top sellers.
   try {
     const saleUrl = endpoints.urls.specialsSearch(cc, lang)
-    const saleData = await getJSON(saleUrl, { retries: 1 })
+    const saleData = await getJSON(saleUrl, {
+      retries: 0, timeoutMs: networkConfig.DISCOVER_TIMEOUT_MS,
+    })
     const currency = (data.curr && data.curr.toLowerCase && data.curr.toLowerCase()) || 'cn'
     const sales = parseSearchHtml(saleData.results_html || '', currency)
     for (const it of sales) {
