@@ -95,6 +95,7 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
                 spellCheck={false}
               />
               {loading && <Loader2 size={18} className="spin search-spinner" />}
+              {!query && !loading && <kbd className="search-kbd" title="按 Ctrl K 快速聚焦搜索">Ctrl K</kbd>}
               {query && !loading && <button className="clear-btn" onClick={() => { clearSearch(); inputRef.current?.focus() }}>×</button>}
             </div>
             {!query && (

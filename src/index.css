@@ -296,6 +296,7 @@ button.brand-link:hover .brand-logo { transform: translateY(-1px); }
 .search-box input { flex: 1; height: 100%; font-size: 15px; font-weight: 500; color: #121821; background: transparent; border: none; outline: none; }
 .search-box input::placeholder { color: #3a4352; }
 .search-spinner { color: var(--accent); }
+.search-kbd { flex-shrink: 0; font-family: inherit; font-size: 10.5px; font-weight: 500; letter-spacing: 0.02em; color: var(--text-faint); user-select: none; }
 .clear-btn { font-size: 22px; color: var(--text-faint); line-height: 1; padding: 0 4px; }
 .clear-btn:hover { color: var(--text); }
 .trending { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
