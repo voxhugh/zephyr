@@ -100,6 +100,7 @@ export default function App() {
               showMedia={settings.showMedia}
               targetCurrency={settings.targetCurrency}
               rates={rates}
+              shortcutDisabled={settingsOpen}
             />
           </main>
 

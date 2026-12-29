@@ -19,9 +19,10 @@ interface Props {
   showMedia: boolean
   targetCurrency: string
   rates: Record<string, number> | null
+  shortcutDisabled: boolean
 }
 
-export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showMedia, targetCurrency, rates }: Props) {
+export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showMedia, targetCurrency, rates, shortcutDisabled }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [wishDiscountOnly, setWishDiscountOnly] = useState(false)
   const [discoverPool, setDiscoverPool] = useState<DiscoverItem[]>(FALLBACK_DISCOVER)
@@ -58,6 +59,21 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
   }, [])
 
   const { detailAppid, detail, reviews, userTags, openDetail, closeDetail } = useGameDetails(showMedia)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (shortcutDisabled || e.altKey || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k') return
+      e.preventDefault()
+      if (detailAppid !== null) closeDetail()
+      if (view !== 'search') onViewChange('search')
+      requestAnimationFrame(() => {
+        inputRef.current?.focus()
+        inputRef.current?.select()
+      })
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [shortcutDisabled, detailAppid, closeDetail, view, onViewChange])
 
   const openOfficialWishlist = () => window.steamVault.openExternal(urls.officialWishlist())
 
