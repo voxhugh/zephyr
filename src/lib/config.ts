@@ -1,5 +1,5 @@
 /** Shared renderer configuration and external URL builders. */
-import type { DiscoverItem, Settings } from '../types'
+import type { Settings } from '../types'
 import steamResources from '../../shared/steam-resources.json'
 import projectResources from '../../shared/project-resources.json'
 
@@ -26,12 +26,6 @@ export const CURRENCY_META: Record<string, { symbol: string; label: string; zero
   EUR: { symbol: '€', label: '欧元 EUR' },
   KRW: { symbol: '₩', label: '韩元 KRW', zeroDecimal: true },
 }
-
-/** Fallback suggestions used when Steam discovery is unavailable. */
-export const FALLBACK_DISCOVER: DiscoverItem[] = [
-  'Elden Ring', 'Baldur\'s Gate 3', 'Hades II', 'Cyberpunk 2077', 'Stardew Valley', 'Black Myth',
-].map((name) => ({ appid: 0, name, image: '', tag: '' }))
-
 
 export const DEFAULT_SETTINGS: Settings = {
   steamId: '', cc: 'CN', lang: 'schinese', targetCurrency: 'AUTO',

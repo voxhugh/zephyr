@@ -301,6 +301,11 @@ button.brand-link:hover .brand-logo { transform: translateY(-1px); }
 .clear-btn:hover { color: var(--text); }
 .trending { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 .trending > span { font-size: 11.5px; color: var(--text); font-weight: 600; margin-right: 2px; }
+.trending .discover-status { font-size: 11.5px; font-weight: 500; color: var(--text-faint); cursor: default; }
+.trending .discover-retry { padding: 6px 13px; border-radius: 16px; font-size: 11.5px; font-weight: 600; color: #2a3444; background: rgba(255,255,255,0.72); border: 1px solid var(--stroke); cursor: pointer; }
+.trending .discover-retry:hover { background: rgba(255,255,255,0.85); border-color: rgba(120,135,160,0.35); }
+.retry-btn { margin-top: 8px; padding: 8px 16px; border-radius: 10px; font-size: 11.5px; font-weight: 600; color: var(--text-dim); background: rgba(255,255,255,0.55); border: 1px solid var(--stroke); cursor: pointer; }
+.retry-btn:hover { color: var(--text); border-color: var(--stroke-strong); }
 .trending button { padding: 6px 13px; border-radius: 16px; font-size: 11.5px; font-weight: 600; color: #2a3444; background: rgba(255,255,255,0.72); border: 1px solid var(--stroke); transition: all 0.2s var(--ease); }
 .trending button:hover { color: var(--text); background: rgba(255,255,255,0.85); border-color: rgba(120,135,160,0.35); transform: translateY(-1px); }
 /* Discovery chips */
