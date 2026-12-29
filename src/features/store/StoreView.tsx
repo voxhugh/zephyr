@@ -7,6 +7,7 @@ import { useGameDetails } from './hooks/useGameDetails'
 import { GameCard } from './components/GameCard'
 import type { CardItem } from './components/GameCard'
 import { pickBatch } from './utils/discover'
+import { pickWelcomeHint } from './utils/welcomeHint'
 import { urls, FALLBACK_DISCOVER } from '../../lib/config'
 import { GameDetail } from '../game-detail/GameDetail'
 
@@ -27,6 +28,7 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
   const [wishDiscountOnly, setWishDiscountOnly] = useState(false)
   const [discoverPool, setDiscoverPool] = useState<DiscoverItem[]>(FALLBACK_DISCOVER)
   const discoverSeed = useRef((Math.random() * 0xffffffff) >>> 0)
+  const [welcomeHint] = useState(() => pickWelcomeHint())
   const { wishlist, wishLoading, loadWishlist } = useWishlist(onWishlistCount)
   const wishIds = useMemo(() => new Set(wishlist.map((w) => w.appid)), [wishlist])
   const discountedWishlist = useMemo(
@@ -122,7 +124,7 @@ export function StoreView({ view, onViewChange, onWishlistCount, cc, lang, showM
             {!searched && !error && (
               <div className="empty-state welcome">
                 <div className="empty-emoji">⌕</div>
-                <p>输入游戏名称开始检索</p>
+                <p>{welcomeHint}</p>
               </div>
             )}
             {items.length > 0 && (
