@@ -172,8 +172,19 @@ export function SettingsView({ settings, onSave, embedded = false }: Props) {
 
         <div className="update-row">
           <label><input type="checkbox" checked={form.autoCheckUpdates} onChange={(e) => update('autoCheckUpdates', e.target.checked)} /> 自动检查更新</label>
-          <button className="inline-btn" onClick={checkUpdates} disabled={updateLocked}>{updateBusy || updateStatus.state === 'checking' ? '检查中…' : '检查更新'}</button>
+          <button className="inline-btn" onClick={checkUpdates} disabled={updateLocked}>检查更新</button>
           {updateStatus.state === 'available' && <button className="primary-btn" onClick={downloadUpdate} disabled={updateBusy}>下载并安装</button>}
+          {updateStatus.state !== 'idle' && (
+            <div className={`update-status ${updateStatus.state}`} role="status" title={updateStatus.message}>
+              {['checking', 'downloading', 'installing'].includes(updateStatus.state) && <Loader2 size={13} className="spin" />}
+              <span>{updateStatus.message}</span>
+              {updateStatus.state === 'downloading' && (
+                <div className="update-bar">
+                  <div className="update-bar-fill" style={{ width: `${Math.max(8, updateStatus.percent ?? 0)}%` }} />
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="save-bar">
