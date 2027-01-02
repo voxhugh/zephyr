@@ -4,7 +4,7 @@ import {
 } from 'lucide-react'
 import type { Settings, DetectedAccount } from '../../types'
 import { DEFAULT_SETTINGS } from '../../lib/config'
-import { useUpdate } from './hooks/useUpdate'
+import { useUpdate } from '../../shared/hooks/useUpdate'
 
 interface Props {
   settings: Settings
@@ -171,7 +171,7 @@ export function SettingsView({ settings, onSave, embedded = false }: Props) {
         </section>
 
         <div className="update-row">
-          <label><input type="checkbox" checked={form.autoCheckUpdates} onChange={(e) => update('autoCheckUpdates', e.target.checked)} /> 自动更新</label>
+          <label><input type="checkbox" checked={form.autoCheckUpdates} onChange={(e) => update('autoCheckUpdates', e.target.checked)} /> 自动检查更新</label>
           <button className="inline-btn" onClick={checkUpdates} disabled={updateLocked}>{updateBusy || updateStatus.state === 'checking' ? '检查中…' : '检查更新'}</button>
           {updateStatus.state === 'available' && <button className="primary-btn" onClick={downloadUpdate} disabled={updateBusy}>下载并安装</button>}
         </div>

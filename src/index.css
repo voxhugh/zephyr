@@ -171,6 +171,26 @@ button.brand-link:hover .brand-logo { transform: translateY(-1px); }
 }
 .topbar-icon:hover { color: var(--text); background: rgba(255,255,255,0.8); }
 .topbar-icon.active { color: #3a4352; border-color: rgba(120,135,160,0.45); }
+.update-prompt-wrap { position: relative; flex-shrink: 0; }
+.topbar-update {
+  flex-shrink: 0; height: 26px; padding: 0 9px; border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 600; color: #eef1f7;
+  border: 1px solid rgba(255,255,255,0.12); background: #223047;
+  box-shadow: 0 2px 8px rgba(20,30,50,0.18);
+  transition: all 0.2s var(--ease);
+}
+.topbar-update:hover { background: #2c3d58; }
+.topbar-update.busy { opacity: 0.82; cursor: default; }
+.update-dot { width: 7px; height: 7px; border-radius: 50%; background: #57c98a; box-shadow: 0 0 0 2px rgba(87,201,138,0.22); }
+.update-popover {
+  position: absolute; top: 46px; right: 0; z-index: 40; width: 248px;
+  padding: 16px; border-radius: 14px;
+}
+.update-popover strong { display: block; font-size: 13px; color: var(--text); }
+.update-popover p { margin: 6px 0 14px; font-size: 11.5px; color: var(--text-dim); line-height: 1.5; }
+.update-popover-actions { display: flex; align-items: center; gap: 8px; }
+.update-popover-close { position: absolute; top: 10px; right: 10px; color: var(--text-faint); }
 .workspace { flex: 1; min-height: 0; display: flex; flex-direction: column; background: transparent; }
 
 /* Settings overlay */

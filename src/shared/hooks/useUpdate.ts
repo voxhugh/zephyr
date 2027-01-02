@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { UpdateStatus } from '../../../types'
+import type { UpdateStatus } from '../../types'
 
 const BUSY_STATES = ['checking', 'downloading', 'installing']
 
