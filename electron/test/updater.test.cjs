@@ -35,6 +35,19 @@ test('checks for updates and downloads only after an explicit request', async ()
   assert.equal(service.getStatus().state, 'installing')
 })
 
+test('download progress is reported with exact percent', async () => {
+  const { updater, service } = harness()
+  await service.checkForUpdates()
+  await service.downloadAndInstall()
+  assert.equal(service.getStatus().percent, 45)
+  assert.equal(service.getStatus().message, '下载更新中 45%')
+  updater.emit('download-progress', { percent: 92 })
+  assert.equal(service.getStatus().percent, 92)
+  assert.equal(service.getStatus().message, '下载更新中 92%')
+  updater.emit('download-progress', { percent: 100 })
+  assert.equal(service.getStatus().percent, 100)
+})
+
 test('startup check is scheduled once when enabled and skipped when disabled', () => {
   const { timers, service } = harness()
   service.start()
