@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Heart, Search, Settings2, X } from 'lucide-react'
 import { ZephyrIcon } from './shared/components/ZephyrIcon'
+import { UpdatePrompt } from './shared/components/UpdatePrompt'
 import type { Settings } from './types'
 import { StoreView } from './features/store/StoreView'
 import { SettingsView } from './features/settings/SettingsView'
@@ -80,6 +81,7 @@ export default function App() {
                 <span className="tab-count">{wishCount > 0 ? wishCount : ''}</span>
               </button>
             </nav>
+            <UpdatePrompt />
             <button
               className={`topbar-icon ${settingsOpen ? 'active' : ''}`}
               onClick={() => setSettingsOpen(true)}
